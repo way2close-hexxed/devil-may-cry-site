@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Personaje — Devil May Cry</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+  .page-hero {
+    padding: 10rem 2rem 5rem;
+    position: relative; z-index: 1;
+    text-align: center;
+  }
+  .page-hero-title { font-family: var(--font-display); font-size: clamp(3rem, 7vw, 6rem); font-weight: 900; color: var(--white); line-height: 1; }
+  .page-hero-title span { color: var(--crimson); }
+  .page-hero-sub { font-size: 1rem; color: var(--gray); max-width: 520px; margin: 1.4rem auto 0; }
+
+  .page-hero-image {
+    position: relative; width: 100%; height: 320px; overflow: hidden;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0;
+  }
+  .page-hero-image img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center 20%;
+    opacity: 0.45; filter: saturate(0.6) contrast(1.2); display: block;
+  }
+  .page-hero-image::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, var(--black) 0%, transparent 35%, transparent 65%, var(--black) 100%);
+  }
+
+  .filter-bar {
+    display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center;
+    margin-bottom: 3rem;
+  }
+  .filter-btn {
+    font-family: var(--font-body); font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    padding: 0.55rem 1.3rem; border-radius: 2px;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--gray); cursor: pointer; transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active { background: var(--crimson); border-color: var(--crimson); color: var(--white); }
+
+  .char-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .char-card {
+    background: var(--dark); padding: 0;
+    display: flex; flex-direction: column;
+    position: relative; overflow: hidden;
+    transition: background 0.22s;
+  }
+  .char-card:hover { background: var(--dark-2); }
+  .char-card-banner {
+    height: 6px;
+    background: var(--crimson);
+  }
+  .char-card-banner.gold { background: var(--gold); }
+  .char-card-banner.dark { background: #333; }
+
+  .char-card-image {
+    height: 200px; overflow: hidden; position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+  .char-card-image img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center top;
+    opacity: 0.55; filter: saturate(0.65) contrast(1.1);
+    transition: opacity 0.3s, transform 0.4s;
+    display: block;
+  }
+  .char-card:hover .char-card-image img { opacity: 0.75; transform: scale(1.04); }
+  .char-card-image::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, var(--dark) 100%);
+  }
+
+  .char-card-body { padding: 2rem; flex: 1; }
+  .char-role { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.4rem; }
+  .char-name { font-family: var(--font-display); font-size: 1.6rem; font-weight: 900; color: var(--white); margin-bottom: 0.6rem; }
+  .char-alias { font-size: 0.8rem; color: var(--gray); margin-bottom: 1rem; }
+  .char-desc { font-size: 0.9rem; color: var(--gray); line-height: 1.65; }
+  .char-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0 2rem 2rem; }
+  .char-tag {
+    font-size: 0.62rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+    padding: 0.3rem 0.7rem; border-radius: 2px;
+    border: 1px solid var(--border); color: var(--gray);
+  }
+  .char-tag.red { border-color: rgba(192,0,26,0.4); color: var(--crimson); }
+  .char-tag.gold { border-color: var(--border-gold); color: var(--gold); }
+
+  .char-stat-bar {
+    display: flex; flex-direction: column; gap: 0.5rem;
+    padding: 1.2rem 2rem; border-top: 1px solid var(--border);
+  }
+  .stat-row { display: flex; align-items: center; gap: 1rem; }
+  .stat-name { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gray); width: 80px; flex-shrink: 0; }
+  .stat-track { flex: 1; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .stat-fill { height: 100%; background: var(--crimson); border-radius: 2px; }
+  .stat-fill.gold { background: var(--gold); }
+  .stat-fill.blue { background: #4A90D9; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index_ro.html"><img src="Logo.webp" alt="Devil May Cry" class="nav-logo-img"/></a>
+  <ul class="nav-links">
+    <li><a href="index_ro.html">Acasă</a></li>
+    <li><a href="characters_ro.html" class="active">Personaje</a></li>
+    <li><a href="dlcs_ro.html">DLC-uri</a></li>
+    <li><a href="news_ro.html">Știri &amp; Media</a></li>
+    <li><a href="clicker_ro.html" class="nav-btn">Devil Clicker</a></li>
+    <li><a href="login_ro.html" class="nav-btn" id="nav-login-btn">Autentificare</a></li>
+    <li><a href="signup_ro.html" class="nav-btn filled" id="nav-signup-btn">Înregistrare</a></li>
+  </ul>
+</nav>
+
+<div class="page-hero">
+  <p class="section-tag anim-1">Echipa</p>
+  <h1 class="page-hero-title anim-2">Vânători de <span>Demoni</span></h1>
+  <p class="page-hero-sub anim-3">Fiii lui Sparda, demoni rebeli, negustori de arme și poeți gotici. Fiecare luptător din universul DMC, complet profilat.</p>
+</div>
+
+<!-- Page hero image -->
+<div class="page-hero-image">
+  <img src="https://images.alphacoders.com/133/1330277.jpg" alt="Devil May Cry 5 Characters" onerror="this.style.display='none'"/>
+</div>
+
+<div style="position:relative; z-index:1;">
+  <div class="section" style="padding-top:3rem;">
+    <div class="filter-bar" data-reveal>
+      <button class="filter-btn active" data-filter="toti">Toți</button>
+      <button class="filter-btn" data-filter="vanatori">Vânători</button>
+      <button class="filter-btn" data-filter="semi-demoni">Semi-Demoni</button>
+      <button class="filter-btn" data-filter="demoni">Demoni</button>
+      <button class="filter-btn" data-filter="aliati">Aliați</button>
+      <button class="filter-btn" data-filter="antagonisti">Antagoniști</button>
+    </div>
+
+    <div class="char-grid" data-reveal>
+
+      <!-- DANTE -->
+      <div class="char-card" data-category="semi-demoni">
+        <div class="char-card-banner"></div>
+        <div class="char-card-image">
+          <img src="Dante.jpg" alt="Dante"/>
+        </div>
+        <div class="char-card-body">
+          <p class="char-role">Protagonist · Semi-Demon</p>
+          <h2 class="char-name">Dante</h2>
+          <p class="char-alias">"Legendarul Cavaler al Întunericului" · "Fiul lui Sparda"</p>
+          <p class="char-desc">Arogant, obsedat de pizza și de neoprit. Dante conduce magazinul Devil May Cry și vânează demoni pentru bani — și pentru adrenalină. Fiul legendarului cavaler demon Sparda și al omului Eva.</p>
+        </div>
+        <div class="char-tags">
+          <span class="char-tag red">Semi-Demon</span>
+          <span class="char-tag gold">DMC 1–5</span>
+          <span class="char-tag">Rebellion</span>
+          <span class="char-tag">Ebony &amp; Ivory</span>
+        </div>
+        <div class="char-stat-bar">
+          <div class="stat-row"><span class="stat-name">Forță</span><div class="stat-track"><div class="stat-fill" style="width:92%"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Viteză</span><div class="stat-track"><div class="stat-fill" style="width:88%"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Stil</span><div class="stat-track"><div class="stat-fill gold" style="width:100%"></div></div></div>
+        </div>
+      </div>
+
+      <!-- VERGIL -->
+      <div class="char-card" data-category="semi-demoni antagonisti">
+        <div class="char-card-banner gold"></div>
+        <div class="char-card-image">
+          <img src="Vergil.png" alt="Vergil"/>
+        </div>
+        <div class="char-card-body">
+          <p class="char-role">Anti-Erou · Semi-Demon</p>
+          <h2 class="char-name">Vergil</h2>
+          <p class="char-alias">"Ucigașul Întunericului" · Nelo Angelo</p>
+          <p class="char-desc">Fratele geamăn și rivalul etern al lui Dante. Obsedat de putere și "motivație", Vergil mânuiește Yamato cu o precizie rece și calculată. Fiecare luptă este o declarație filozofică despre forță.</p>
+        </div>
+        <div class="char-tags">
+          <span class="char-tag red">Semi-Demon</span>
+          <span class="char-tag gold">DMC 3 · DMC 5</span>
+          <span class="char-tag">Yamato</span>
+          <span class="char-tag">Beowulf</span>
+        </div>
+        <div class="char-stat-bar">
+          <div class="stat-row"><span class="stat-name">Forță</span><div class="stat-track"><div class="stat-fill gold" style="width:97%"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Viteză</span><div class="stat-track"><div class="stat-fill gold" style="width:95%"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Stil</span><div class="stat-track"><div class="stat-fill" style="width:90%"></div></div></div>
+        </div>
+      </div>
+
+      <!-- NERO -->
+      <div class="char-card" data-category="semi-demoni vanatori">
+        <div class="char-card-banner"></div>
+        <div class="char-card-image">
+          <img src="Nero.webp" alt="Nero"/>
+        </div>
+        <div class="char-card-body">
+          <p class="char-role">Protagonist · Demon Parțial</p>
+          <h2 class="char-name">Nero</h2>
+          <p class="char-alias">"Tânărul Vânător de Demoni"</p>
+          <p class="char-desc">Cavaler temperamental al Ordinului Sabiei, dezvăluit mai târziu ca fiu al lui Vergil. Mânuiește sabia Red Queen și sistemul de braț Devil Breaker introdus în DMC5.</p>
+        </div>
+        <div class="char-tags">
+          <span class="char-tag red">Demon Parțial</span>
+          <span class="char-tag gold">DMC 4 · DMC 5</span>
+          <span class="char-tag">Red Queen</span>
+          <span class="char-tag">Blue Rose</span>
+        </div>
+        <div class="char-stat-bar">
+          <div class="stat-row"><span class="stat-name">Forță</span><div class="stat-track"><div class="stat-fill" style="width:85%"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Viteză</span><div class="stat-track"><div class="stat-fill" style="width:80%"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Stil</span><div class="stat-track"><div class="stat-fill" style="width:82%"></div></div></div>
+        </div>
+      </div>
+
+      <!-- V -->
+      <div class="char-card" data-category="semi-demoni">
+        <div class="char-card-banner dark"></div>
+        <div class="char-card-image">
+          <img src="V.jpg" alt="V"/>
+        </div>
+        <div class="char-card-body">
+          <p class="char-role">Protagonist · DMC 5</p>
+          <h2 class="char-name">V</h2>
+          <p class="char-alias">"Poetul Misterios"</p>
+          <p class="char-desc">Un bărbat fragil care recită poezii și comandă trei familiare demonice — Griffon, Shadow și Nightmare. Adevărata sa identitate este legată intrinsec de misterul central al Devil May Cry 5.</p>
+        </div>
+        <div class="char-tags">
+          <span class="char-tag gold">DMC 5</span>
+          <span class="char-tag">Griffon</span>
+          <span class="char-tag">Shadow</span>
+          <span class="char-tag">Nightmare</span>
+        </div>
+        <div class="char-stat-bar">
+          <div class="stat-row"><span class="stat-name">Forță</span><div class="stat-track"><div class="stat-fill" style="width:40%"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Viteză</span><div class="stat-track"><div class="stat-fill blue" style="width:65%"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Stil</span><div class="stat-track"><div class="stat-fill blue" style="width:88%"></div></div></div>
+        </div>
+      </div>
+
+      <!-- LADY -->
+      <div class="char-card" data-category="vanatori aliati">
+        <div class="char-card-banner"></div>
+        <div class="char-card-image">
+          <img src="Lady.jpg" alt="Lady"/>
+        </div>
+        <div class="char-card-body">
+          <p class="char-role">Aliată · Vânătoare Umană</p>
+          <h2 class="char-name">Lady</h2>
+          <p class="char-alias">"Mary" · Vânătoare Umană de Demoni</p>
+          <p class="char-desc">Complet umană și extrem de abilă, Lady este dovada că nu ai nevoie de sânge demonic pentru a vâna monștri. Mânuiește iconicul lansator de rachete Kalina Ann și colaborează cu Dante în mai multe jocuri.</p>
+        </div>
+        <div class="char-tags">
+          <span class="char-tag">Umană</span>
+          <span class="char-tag gold">DMC 3 · DMC 4 · DMC 5</span>
+          <span class="char-tag">Kalina Ann</span>
+        </div>
+        <div class="char-stat-bar">
+          <div class="stat-row"><span class="stat-name">Forță</span><div class="stat-track"><div class="stat-fill" style="width:72%"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Viteză</span><div class="stat-track"><div class="stat-fill" style="width:76%"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Stil</span><div class="stat-track"><div class="stat-fill" style="width:79%"></div></div></div>
+        </div>
+      </div>
+
+      <!-- TRISH -->
+      <div class="char-card" data-category="demoni aliati">
+        <div class="char-card-banner gold"></div>
+        <div class="char-card-image">
+          <img src="Trish.jpeg" alt="Trish"/>
+        </div>
+        <div class="char-card-body">
+          <p class="char-role">Aliată · Demon</p>
+          <h2 class="char-name">Trish</h2>
+          <p class="char-alias">"Zeița Fulgerului"</p>
+          <p class="char-desc">Un demon creat după chipul Evei de către Mundus pentru a-l atrage pe Dante într-o capcană. Ea a schimbat tabăra și a devenit una dintre aliații cei mai de încredere ai lui Dante, mânuind fulgerul și sabia Sparda.</p>
+        </div>
+        <div class="char-tags">
+          <span class="char-tag red">Demon</span>
+          <span class="char-tag gold">DMC 1 · DMC 4 · DMC 5</span>
+          <span class="char-tag">Sparda</span>
+        </div>
+        <div class="char-stat-bar">
+          <div class="stat-row"><span class="stat-name">Forță</span><div class="stat-track"><div class="stat-fill" style="width:88%"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Viteză</span><div class="stat-track"><div class="stat-fill gold" style="width:91%"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Stil</span><div class="stat-track"><div class="stat-fill gold" style="width:86%"></div></div></div>
+        </div>
+      </div>
+
+
+      <!-- MUNDUS -->
+      <div class="char-card" data-category="demoni antagonisti">
+        <div class="char-card-banner" style="background:#8b00ff;"></div>
+        <div class="char-card-image">
+          <img src="Mundus.webp" alt="Mundus"/>
+        </div>
+        <div class="char-card-body">
+          <p class="char-role">Antagonist Principal · Demon</p>
+          <h2 class="char-name">Mundus</h2>
+          <p class="char-alias">"Prințul Întunericului" · Împăratul Demonilor</p>
+          <p class="char-desc">Regele suprem al lumii demonice și marele antagonist din DMC1. Mundus l-a ucis pe tatăl lui Dante, Sparda, și a înrobit-o pe Eva. Stăpânind puterea absolută a întunericului, el reprezintă forța ultimă pe care Sparda a sacrificat totul pentru a o opri.</p>
+        </div>
+        <div class="char-tags">
+          <span class="char-tag red">Demon</span>
+          <span class="char-tag gold">DMC 1</span>
+          <span class="char-tag">Antagonist Principal</span>
+        </div>
+        <div class="char-stat-bar">
+          <div class="stat-row"><span class="stat-name">Forță</span><div class="stat-track"><div class="stat-fill" style="width:100%; background:#8b00ff;"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Viteză</span><div class="stat-track"><div class="stat-fill" style="width:80%;"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Putere</span><div class="stat-track"><div class="stat-fill gold" style="width:100%;"></div></div></div>
+        </div>
+      </div>
+
+      <!-- SPARDA -->
+      <div class="char-card" data-category="demoni aliati">
+        <div class="char-card-banner gold"></div>
+        <div class="char-card-image">
+          <img src="Sparda.jpg" alt="Sparda"/>
+        </div>
+        <div class="char-card-body">
+          <p class="char-role">Legendă · Demon</p>
+          <h2 class="char-name">Sparda</h2>
+          <p class="char-alias">"Cavalerul Legendar al Întunericului"</p>
+          <p class="char-desc">Demonul care a trădat propria sa rasă pentru a proteja omenirea. Acum două milenii, Sparda a sigilat lumea demonică sacrificând propria sa putere. Tatăl lui Dante și Vergil, și singurul demon care a ales lumina în locul întunericului.</p>
+        </div>
+        <div class="char-tags">
+          <span class="char-tag red">Demon</span>
+          <span class="char-tag gold">Lore · DMC 3</span>
+          <span class="char-tag">Sparda (sabie)</span>
+        </div>
+        <div class="char-stat-bar">
+          <div class="stat-row"><span class="stat-name">Forță</span><div class="stat-track"><div class="stat-fill gold" style="width:100%;"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Viteză</span><div class="stat-track"><div class="stat-fill gold" style="width:98%;"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Legendă</span><div class="stat-track"><div class="stat-fill gold" style="width:100%;"></div></div></div>
+        </div>
+      </div>
+
+      <!-- ARKHAM / JESTER -->
+      <div class="char-card" data-category="demoni antagonisti">
+        <div class="char-card-banner" style="background:#6a0dad;"></div>
+        <div class="char-card-image">
+          <img src="Jester.webp" alt="Arkham / Jester"/>
+        </div>
+        <div class="char-card-body">
+          <p class="char-role">Antagonist · Om / Demon</p>
+          <h2 class="char-name">Arkham</h2>
+          <p class="char-alias">"Jester" · Tatăl lui Lady</p>
+          <p class="char-desc">Un om obsedat de putere divină care și-a ucis propria soție ca ritual de a deveni demon. Sub masca nebunescă a Jesterului, Arkham manipulează atât Dante cât și Vergil din umbră pentru a obține Yamato și a deschide poarta spre lumea demonică.</p>
+        </div>
+        <div class="char-tags">
+          <span class="char-tag red">Demon</span>
+          <span class="char-tag gold">DMC 3</span>
+          <span class="char-tag">Antagonist</span>
+          <span class="char-tag">Manipulator</span>
+        </div>
+        <div class="char-stat-bar">
+          <div class="stat-row"><span class="stat-name">Forță</span><div class="stat-track"><div class="stat-fill" style="width:70%;"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Viclenie</span><div class="stat-track"><div class="stat-fill" style="width:95%; background:#6a0dad;"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Putere</span><div class="stat-track"><div class="stat-fill" style="width:85%;"></div></div></div>
+        </div>
+      </div>
+
+      <!-- ECHIDNA -->
+      <div class="char-card" data-category="demoni antagonisti">
+        <div class="char-card-banner" style="background:#2d6a2d;"></div>
+        <div class="char-card-image">
+          <img src="echidna.jpg" alt="Echidna"/>
+        </div>
+        <div class="char-card-body">
+          <p class="char-role">Boss · Demon</p>
+          <h2 class="char-name">Echidna</h2>
+          <p class="char-alias">"She-Viper" · Mama Demonilor</p>
+          <p class="char-desc">Un demon masiv cu formă de șarpe, protectorul plantelor demonice din DMC4. Echidna este un boss de mid-game care dă naștere la nenumărate creaturi. Cu corpul ei jumătate uman, jumătate reptilă, ea este una dintre cele mai iconice apariții din Devil May Cry 4.</p>
+        </div>
+        <div class="char-tags">
+          <span class="char-tag red">Demon</span>
+          <span class="char-tag gold">DMC 4</span>
+          <span class="char-tag">Boss</span>
+        </div>
+        <div class="char-stat-bar">
+          <div class="stat-row"><span class="stat-name">Forță</span><div class="stat-track"><div class="stat-fill" style="width:85%;"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Viteză</span><div class="stat-track"><div class="stat-fill" style="width:70%;"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Durabilitate</span><div class="stat-track"><div class="stat-fill" style="width:90%; background:#2d6a2d;"></div></div></div>
+        </div>
+      </div>
+
+      <!-- AGNI & RUDRA -->
+      <div class="char-card" data-category="demoni antagonisti">
+        <div class="char-card-banner" style="background: linear-gradient(90deg, #c8002a 50%, #1a3a8f 50%);"></div>
+        <div class="char-card-image">
+          <img src="AgniRudra.webp" alt="Agni și Rudra"/>
+        </div>
+        <div class="char-card-body">
+          <p class="char-role">Boss Duo · Demoni</p>
+          <h2 class="char-name">Agni &amp; Rudra</h2>
+          <p class="char-alias">"Gemenii Focului și Vântului"</p>
+          <p class="char-desc">Doi demoni guarzi ai unui turn misterios din DMC3, întruchipând focul (Agni) și vântul (Rudra). Sunt remarcabili nu doar pentru luptă, ci și pentru că vorbesc politicos și amuzant pe tot parcursul bătăliei. Învinși de Dante, devin sabiile sale duble Agni &amp; Rudra.</p>
+        </div>
+        <div class="char-tags">
+          <span class="char-tag red">Demon</span>
+          <span class="char-tag gold">DMC 3</span>
+          <span class="char-tag">Boss Duo</span>
+          <span class="char-tag">Foc &amp; Vânt</span>
+        </div>
+        <div class="char-stat-bar">
+          <div class="stat-row"><span class="stat-name">Forță</span><div class="stat-track"><div class="stat-fill" style="width:80%;"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Viteză</span><div class="stat-track"><div class="stat-fill" style="width:85%;"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Sinergie</span><div class="stat-track"><div class="stat-fill" style="width:95%; background:#1a3a8f;"></div></div></div>
+        </div>
+      </div>
+
+      <!-- PLASMA -->
+      <div class="char-card" data-category="demoni antagonisti">
+        <div class="char-card-banner" style="background:#00bfff;"></div>
+        <div class="char-card-image">
+          <img src="Plasma.jpg" alt="Plasma"/>
+        </div>
+        <div class="char-card-body">
+          <p class="char-role">Boss · Demon</p>
+          <h2 class="char-name">Plasma</h2>
+          <p class="char-alias">"Demonul Plasmei"</p>
+          <p class="char-desc">Un demon de energie pură din Devil May Cry 5, alcătuit din plasmă electrică albastră. Cu un singur ochi roșu amenințător, Plasma este un boss nematerial care atacă cu descărcări electrice masive. Reprezintă una dintre formele mai puțin convenționale de demon din serie.</p>
+        </div>
+        <div class="char-tags">
+          <span class="char-tag red">Demon</span>
+          <span class="char-tag gold">DMC 5</span>
+          <span class="char-tag">Boss</span>
+          <span class="char-tag">Energie</span>
+        </div>
+        <div class="char-stat-bar">
+          <div class="stat-row"><span class="stat-name">Forță</span><div class="stat-track"><div class="stat-fill" style="width:78%;"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Viteză</span><div class="stat-track"><div class="stat-fill" style="width:88%; background:#00bfff;"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Energie</span><div class="stat-track"><div class="stat-fill" style="width:92%; background:#00bfff;"></div></div></div>
+        </div>
+      </div>
+
+      <!-- ANGELO CAVALIERE -->
+      <div class="char-card" data-category="demoni antagonisti">
+        <div class="char-card-banner" style="background:#4b0082;"></div>
+        <div class="char-card-image">
+          <img src="Angelo_Cavaliere.webp" alt="Angelo Cavaliere"/>
+        </div>
+        <div class="char-card-body">
+          <p class="char-role">Boss · Demon</p>
+          <h2 class="char-name">Angelo Cavaliere</h2>
+          <p class="char-alias">"Cavalerul Întunecat"</p>
+          <p class="char-desc">Un demon în armură impresionantă din DMC5, care îmbracă forma unui cavaler medieval demonic. Cu coarne distinctive și o mantie de purpuriu adânc, Angelo Cavaliere este un inamic formidabil care patrulează orașele invadate de demonii lui Urizen, folosind atât sabii cât și puteri supranaturale.</p>
+        </div>
+        <div class="char-tags">
+          <span class="char-tag red">Demon</span>
+          <span class="char-tag gold">DMC 5</span>
+          <span class="char-tag">Boss</span>
+          <span class="char-tag">Cavaler</span>
+        </div>
+        <div class="char-stat-bar">
+          <div class="stat-row"><span class="stat-name">Forță</span><div class="stat-track"><div class="stat-fill" style="width:82%;"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Apărare</span><div class="stat-track"><div class="stat-fill" style="width:90%; background:#4b0082;"></div></div></div>
+          <div class="stat-row"><span class="stat-name">Stil</span><div class="stat-track"><div class="stat-fill" style="width:75%;"></div></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">Devil <span>May</span> Cry</div>
+  <nav class="footer-links">
+    <a href="index_ro.html">Acasă</a>
+    <a href="characters_ro.html">Personaje</a>
+    <a href="dlcs_ro.html">DLC-uri</a>
+    <a href="news_ro.html">Știri &amp; Media</a>
+    <a href="clicker_ro.html">Devil Clicker</a>
+    <a href="login_ro.html">Autentificare</a>
+    <a href="signup_ro.html">Înregistrare</a>
+  </nav>
+  <p class="footer-copy">Site creat de fani. Devil May Cry este o marcă înregistrată a Capcom Co., Ltd. Nu este afiliat cu Capcom.</p>
+</footer>
+
+<script>
+// ── Dynamic nav based on localStorage session ──
+const DMC_SESSION_KEY = 'dmc_session';
+function lsGetSession() { try { return JSON.parse(localStorage.getItem(DMC_SESSION_KEY)); } catch { return null; } }
+function lsClearSession() { localStorage.removeItem(DMC_SESSION_KEY); }
+
+(function updateNav() {
+  const sess = lsGetSession();
+  const loginBtn  = document.getElementById('nav-login-btn');
+  const signupBtn = document.getElementById('nav-signup-btn');
+  if (sess && loginBtn) {
+    loginBtn.textContent = sess.name;
+    loginBtn.classList.add('filled');
+    loginBtn.addEventListener('click', e => { e.preventDefault(); lsClearSession(); location.reload(); });
+    if (signupBtn) signupBtn.style.display = 'none';
+  }
+})();
+
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('[data-reveal]').forEach(el => obs.observe(el));
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.getAttribute('data-filter');
+    document.querySelectorAll('.char-card').forEach(card => {
+      if (filter === 'toti') {
+        card.style.display = '';
+      } else {
+        const cats = card.getAttribute('data-category') || '';
+        card.style.display = cats.split(' ').includes(filter) ? '' : 'none';
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Înregistrare — Devil May Cry</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+
+  .auth-page {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+  }
+
+  /* Left panel */
+  .auth-panel-left {
+    position: relative;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 7rem 3.5rem 4rem;
+    background: var(--dark);
+    border-right: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .auth-panel-left::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 50% at 50% 45%, rgba(201,168,76,0.09) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .auth-panel-left-bg {
+    position: absolute; inset: 0; z-index: 0;
+  }
+  .auth-panel-left-bg img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center top;
+    opacity: 0.1; filter: saturate(0.3) contrast(1.2); display: block;
+  }
+
+  .auth-brand { position: relative; z-index: 1; text-align: center; width: 100%; }
+  .auth-brand-logo { font-family: var(--font-display); font-size: 2.5rem; font-weight: 900; color: var(--white); letter-spacing: 0.1em; line-height: 1; margin-bottom: 0.4rem; }
+  .auth-brand-logo em { color: var(--crimson); font-style: normal; display: block; }
+  .auth-brand-tagline { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.38em; text-transform: uppercase; color: var(--gray); margin-bottom: 2.5rem; }
+
+  .perks { display: flex; flex-direction: column; gap: 1.5rem; text-align: left; width: 100%; max-width: 300px; margin: 0 auto; }
+  .perk-item { display: flex; gap: 1rem; align-items: flex-start; }
+  .perk-icon {
+    width: 36px; height: 36px; flex-shrink: 0;
+    background: rgba(192,0,26,0.1); border: 1px solid var(--border);
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: var(--crimson);
+  }
+  .perk-icon.gold { background: rgba(201,168,76,0.1); border-color: var(--border-gold); color: var(--gold); }
+  .perk-title { font-family: var(--font-display); font-size: 0.9rem; font-weight: 700; color: var(--white); margin-bottom: 0.2rem; }
+  .perk-desc { font-size: 0.8rem; color: var(--gray); line-height: 1.4; }
+
+  /* Right panel — form */
+  .auth-panel-right {
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 7rem 4rem 4rem;
+    background: var(--black);
+    overflow-y: auto;
+  }
+  .auth-form-wrap { width: 100%; max-width: 420px; }
+  .auth-form-header { margin-bottom: 2rem; }
+  .auth-form-pretitle { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.38em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.6rem; }
+  .auth-form-title { font-family: var(--font-display); font-size: 2.2rem; font-weight: 900; color: var(--white); line-height: 1; }
+  .auth-form-sub { font-size: 0.88rem; color: var(--gray); margin-top: 0.7rem; line-height: 1.6; }
+
+  .form-input-wrap { position: relative; }
+  .form-input-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--gray); pointer-events: none; font-style: normal; }
+  .form-input.with-icon { padding-left: 2.8rem; }
+
+  .password-strength { margin-top: 0.6rem; }
+  .strength-track { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 0.35rem; }
+  .strength-fill { height: 100%; border-radius: 2px; transition: width 0.3s, background 0.3s; width: 0%; }
+  .strength-label { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gray); }
+
+  .terms-row { display: flex; align-items: flex-start; gap: 0.7rem; margin-bottom: 1.8rem; }
+  .terms-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--crimson); cursor: pointer; margin-top: 3px; flex-shrink: 0; }
+  .terms-row label { font-size: 0.82rem; color: var(--gray); line-height: 1.5; cursor: pointer; }
+  .terms-row a { color: var(--gold); text-decoration: none; }
+  .terms-row a:hover { color: var(--gold-light); }
+
+  .auth-switch { margin-top: 2rem; text-align: center; font-size: 0.85rem; color: var(--gray); }
+  .auth-switch a { color: var(--gold); text-decoration: none; font-weight: 700; }
+  .auth-switch a:hover { color: var(--gold-light); }
+
+  .form-error { display: none; font-size: 0.75rem; color: #ff4d60; margin-top: 0.4rem; }
+  .form-input.error { border-color: #ff4d60; }
+  .form-input.error:focus { box-shadow: 0 0 0 2px rgba(255,77,96,0.18); }
+  .form-input.valid { border-color: rgba(0,200,90,0.5); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index_ro.html"><img src="Logo.webp" alt="Devil May Cry" class="nav-logo-img"/></a>
+  <ul class="nav-links">
+    <li><a href="index_ro.html">Acasă</a></li>
+    <li><a href="characters_ro.html">Personaje</a></li>
+    <li><a href="dlcs_ro.html">DLC-uri</a></li>
+    <li><a href="news_ro.html">Știri &amp; Media</a></li>
+    <li><a href="clicker_ro.html" class="nav-btn">Devil Clicker</a></li>
+    <li><a href="login_ro.html" class="nav-btn" id="nav-login-btn">Autentificare</a></li>
+    <li><a href="signup_ro.html" class="nav-btn filled active">Înregistrare</a></li>
+  </ul>
+</nav>
+
+<div class="auth-page">
+
+  <!-- LEFT: BRANDING + PERKS -->
+  <div class="auth-panel-left">
+    <div class="auth-panel-left-bg">
+      <img src="DMC5_logo.webp" alt="Devil May Cry 5 Logo" style="width:80%;height:auto;object-fit:contain;opacity:0.18;filter:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);"/>
+    </div>
+    <div class="auth-brand anim-1">
+      <div class="auth-brand-logo">Devil<em>May Cry</em></div>
+      <p class="auth-brand-tagline">Alătură-te Vânătorii Astăzi</p>
+      <div class="perks">
+        <div class="perk-item">
+          <div class="perk-icon">★</div>
+          <div>
+            <p class="perk-title">Urmărire Personaje</p>
+            <p class="perk-desc">Marchează vânătorii tăi preferați și fii notificat la noi dezvăluiri de personaje.</p>
+          </div>
+        </div>
+        <div class="perk-item">
+          <div class="perk-icon gold">⬡</div>
+          <div>
+            <p class="perk-title">Alerte DLC</p>
+            <p class="perk-desc">Fii primul care știe când se lansează DLC-uri noi sau se anunță expansiuni.</p>
+          </div>
+        </div>
+        <div class="perk-item">
+          <div class="perk-icon">▶</div>
+          <div>
+            <p class="perk-title">Devil Clicker</p>
+            <p class="perk-desc">Salvează-ți progresul în jocul Devil Clicker și urcă în clasament.</p>
+          </div>
+        </div>
+        <div class="perk-item">
+          <div class="perk-icon gold">♦</div>
+          <div>
+            <p class="perk-title">Comunitate</p>
+            <p class="perk-desc">Conectează-te cu 48K+ vânători înregistrați și alătură-te discuției.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: SIGN UP FORM -->
+  <div class="auth-panel-right">
+    <div class="auth-form-wrap anim-2">
+      <div class="auth-form-header">
+        <p class="auth-form-pretitle">Creează-ți Contul</p>
+        <h1 class="auth-form-title">Alătură-te Vânătorii</h1>
+        <p class="auth-form-sub">Gratuit pentru totdeauna. Durează mai puțin de un minut.</p>
+      </div>
+
+      <form id="signup-form" novalidate>
+
+        <!-- Name + Surname -->
+        <div class="form-row">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="first-name">Prenume</label>
+            <input
+              class="form-input"
+              type="text"
+              id="first-name"
+              name="first_name"
+              placeholder="Dante"
+              autocomplete="given-name"
+              required
+            />
+            <p class="form-error" id="first-name-error">Prenumele este obligatoriu.</p>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="last-name">Nume de Familie</label>
+            <input
+              class="form-input"
+              type="text"
+              id="last-name"
+              name="last_name"
+              placeholder="Sparda"
+              autocomplete="family-name"
+              required
+            />
+            <p class="form-error" id="last-name-error">Numele de familie este obligatoriu.</p>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label class="form-label" for="signup-email">Adresă de Email</label>
+          <div class="form-input-wrap">
+            <i class="form-input-icon">@</i>
+            <input
+              class="form-input with-icon"
+              type="email"
+              id="signup-email"
+              name="email"
+              placeholder="dante@devilmaycry.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+          <p class="form-error" id="email-error">Te rugăm să introduci o adresă de email validă.</p>
+        </div>
+
+        <!-- Phone Number -->
+        <div class="form-group">
+          <label class="form-label" for="phone-number">Număr de Telefon</label>
+          <div class="form-input-wrap">
+            <i class="form-input-icon" style="font-size:12px;">☏</i>
+            <input
+              class="form-input with-icon"
+              type="tel"
+              id="phone-number"
+              name="phone"
+              placeholder="+40 700 000 000"
+              autocomplete="tel"
+              required
+            />
+          </div>
+          <p class="form-error" id="phone-error">Te rugăm să introduci un număr de telefon valid.</p>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label class="form-label" for="signup-password">Parolă</label>
+          <div class="form-input-wrap">
+            <i class="form-input-icon">⬤</i>
+            <input
+              class="form-input with-icon"
+              type="password"
+              id="signup-password"
+              name="password"
+              placeholder="••••••••••"
+              autocomplete="new-password"
+              required
+              minlength="8"
+            />
+          </div>
+          <div class="password-strength">
+            <div class="strength-track"><div class="strength-fill" id="strength-bar"></div></div>
+            <span class="strength-label" id="strength-text">Introdu o parolă</span>
+          </div>
+          <p class="form-error" id="password-error">Parola trebuie să aibă cel puțin 8 caractere.</p>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="form-group">
+          <label class="form-label" for="confirm-password">Confirmă Parola</label>
+          <div class="form-input-wrap">
+            <i class="form-input-icon">⬤</i>
+            <input
+              class="form-input with-icon"
+              type="password"
+              id="confirm-password"
+              name="confirm_password"
+              placeholder="••••••••••"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+          <p class="form-error" id="confirm-error">Parolele nu se potrivesc.</p>
+        </div>
+
+        <!-- Global error -->
+        <div class="form-error" id="global-error" style="margin-bottom:1rem; font-size:0.82rem;"></div>
+
+        <!-- Terms -->
+        <div class="terms-row">
+          <input type="checkbox" id="agree-terms" required/>
+          <label for="agree-terms">Sunt de acord cu <a href="#">Termenii Serviciului</a> și <a href="#">Politica de Confidențialitate</a>. Înțeleg că acesta este un site de fani neafiliat cu Capcom.</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Creează Cont</button>
+
+        <p class="auth-switch">Ești deja vânător? <a href="login_ro.html">Autentifică-te →</a></p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+//  LOCALSTORAGE HELPERS
+// ══════════════════════════════════════
+const DMC_SESSION_KEY = 'dmc_session';
+const DMC_USERS_KEY   = 'dmc_users';
+
+function lsGetSession() {
+  try { return JSON.parse(localStorage.getItem(DMC_SESSION_KEY)); } catch { return null; }
+}
+function lsSetSession(user) {
+  localStorage.setItem(DMC_SESSION_KEY, JSON.stringify(user));
+}
+function lsGetUsers() {
+  try { return JSON.parse(localStorage.getItem(DMC_USERS_KEY)) || []; } catch { return []; }
+}
+function lsSaveUsers(arr) {
+  localStorage.setItem(DMC_USERS_KEY, JSON.stringify(arr));
+}
+
+// Seed demo accounts
+(function seedUsers() {
+  if (lsGetUsers().length === 0) {
+    lsSaveUsers([
+      { id: 1, name: 'Dante',  email: 'dante@dmc.com',  password: 'spardason',    score: 88420 },
+      { id: 2, name: 'Vergil', email: 'vergil@dmc.com', password: 'yamato123',    score: 124300 },
+      { id: 3, name: 'Nero',   email: 'nero@dmc.com',   password: 'devilbringer', score: 56700 }
+    ]);
+  }
+})();
+
+// ── Dynamic nav: if already logged in, hide signup button ──
+(function checkNav() {
+  const sess = lsGetSession();
+  if (sess) {
+    const loginBtn = document.getElementById('nav-login-btn');
+    if (loginBtn) { loginBtn.textContent = sess.name; loginBtn.href = 'login_ro.html'; }
+  }
+})();
+
+// ══════════════════════════════════════
+//  FORM LOGIC
+// ══════════════════════════════════════
+const form   = document.getElementById('signup-form');
+const fields = {
+  firstName: { el: document.getElementById('first-name'),      err: document.getElementById('first-name-error') },
+  lastName:  { el: document.getElementById('last-name'),       err: document.getElementById('last-name-error') },
+  email:     { el: document.getElementById('signup-email'),    err: document.getElementById('email-error') },
+  phone:     { el: document.getElementById('phone-number'),    err: document.getElementById('phone-error') },
+  password:  { el: document.getElementById('signup-password'), err: document.getElementById('password-error') },
+  confirm:   { el: document.getElementById('confirm-password'),err: document.getElementById('confirm-error') },
+};
+const bar         = document.getElementById('strength-bar');
+const strengthText= document.getElementById('strength-text');
+const globalErr   = document.getElementById('global-error');
+
+function validateEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+function validatePhone(v) { return /^[\+\d\s\-\(\)]{7,20}$/.test(v.trim()); }
+
+function setField(f, valid, msg) {
+  if (!valid) { f.el.classList.add('error'); f.el.classList.remove('valid'); f.err.style.display = 'block'; if (msg) f.err.textContent = msg; }
+  else { f.el.classList.remove('error'); f.el.classList.add('valid'); f.err.style.display = 'none'; }
+  return valid;
+}
+
+// Password strength
+fields.password.el.addEventListener('input', () => {
+  const v = fields.password.el.value;
+  let score = 0;
+  if (v.length >= 8) score++;
+  if (v.length >= 12) score++;
+  if (/[A-Z]/.test(v)) score++;
+  if (/[0-9]/.test(v)) score++;
+  if (/[^A-Za-z0-9]/.test(v)) score++;
+  const labels = ['', 'Slabă', 'Acceptabilă', 'Bună', 'Puternică', 'Rang S'];
+  const colors = ['', '#ff4d60', '#ff8c42', '#f0d080', '#00c878', '#C9A84C'];
+  const widths = ['0%', '20%', '40%', '60%', '80%', '100%'];
+  bar.style.width = widths[score] || '0%';
+  bar.style.background = colors[score] || '#333';
+  strengthText.textContent = v.length === 0 ? 'Introdu o parolă' : labels[score] || 'Slabă';
+  strengthText.style.color = colors[score] || 'var(--gray)';
+});
+
+// Live validation
+fields.firstName.el.addEventListener('blur', () => setField(fields.firstName, fields.firstName.el.value.trim().length > 0));
+fields.lastName.el.addEventListener('blur',  () => setField(fields.lastName,  fields.lastName.el.value.trim().length > 0));
+fields.email.el.addEventListener('blur',     () => setField(fields.email,     validateEmail(fields.email.el.value)));
+fields.phone.el.addEventListener('blur',     () => setField(fields.phone,     validatePhone(fields.phone.el.value)));
+fields.password.el.addEventListener('blur',  () => setField(fields.password,  fields.password.el.value.length >= 8));
+fields.confirm.el.addEventListener('blur',   () => setField(fields.confirm,   fields.confirm.el.value === fields.password.el.value));
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  let valid = true;
+  valid = setField(fields.firstName, fields.firstName.el.value.trim().length > 0) && valid;
+  valid = setField(fields.lastName,  fields.lastName.el.value.trim().length > 0) && valid;
+  valid = setField(fields.email,     validateEmail(fields.email.el.value)) && valid;
+  valid = setField(fields.phone,     validatePhone(fields.phone.el.value)) && valid;
+  valid = setField(fields.password,  fields.password.el.value.length >= 8) && valid;
+  valid = setField(fields.confirm,   fields.confirm.el.value === fields.password.el.value, 'Parolele nu se potrivesc.') && valid;
+
+  if (!document.getElementById('agree-terms').checked) {
+    globalErr.textContent = '⚠️ Te rugăm să accepți termenii pentru a continua.';
+    globalErr.style.display = 'block';
+    valid = false;
+  } else { globalErr.style.display = 'none'; }
+
+  if (!valid) return;
+
+  // Check if email already registered
+  const users = lsGetUsers();
+  if (users.find(u => u.email === fields.email.el.value.trim())) {
+    globalErr.textContent = '⚠️ Emailul este deja înregistrat. Încearcă să te autentifici.';
+    globalErr.style.display = 'block';
+    return;
+  }
+
+  // Create new user and save to localStorage
+  const newUser = {
+    id: Date.now(),
+    name: fields.firstName.el.value.trim() + ' ' + fields.lastName.el.value.trim(),
+    email: fields.email.el.value.trim(),
+    password: fields.password.el.value,
+    score: 0
+  };
+  users.push(newUser);
+  lsSaveUsers(users);
+  lsSetSession(newUser);
+
+  // Redirect
+  const btn = form.querySelector('button[type="submit"]');
+  btn.textContent = '✅ Cont creat! Bine ai venit, ' + fields.firstName.el.value + '!';
+  btn.disabled = true;
+  setTimeout(() => { window.location.href = 'index_ro.html'; }, 1400);
+});
+</script>
+</body>
+</html>

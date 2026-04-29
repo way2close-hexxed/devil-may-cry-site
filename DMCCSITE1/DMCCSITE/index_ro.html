@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Devil May Cry — Hub Fan</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+  .hero {
+    position: relative; min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center; padding: 8rem 2rem 5rem;
+    overflow: hidden;
+  }
+
+  /* Video background */
+  .hero-video-bg {
+    position: absolute; inset: 0; z-index: 0;
+    overflow: hidden;
+  }
+  .hero-video-bg video {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center;
+    display: block;
+  }
+  .hero-video-dim {
+    position: absolute; inset: 0;
+    background: rgba(9,9,11,0.62);
+    background: linear-gradient(to bottom,
+      rgba(9,9,11,0.55) 0%,
+      rgba(9,9,11,0.45) 40%,
+      rgba(9,9,11,0.72) 80%,
+      rgba(9,9,11,0.97) 100%);
+  }
+
+  .hero-glow {
+    position: absolute; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse 55% 45% at 50% 55%, rgba(192,0,26,0.18) 0%, transparent 65%);
+  }
+  .hero-eyebrow { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.44em; text-transform: uppercase; color: var(--crimson); margin-bottom: 1.6rem; }
+  .hero-title { font-family: var(--font-display); font-size: clamp(3.8rem, 10vw, 8.5rem); font-weight: 900; line-height: 0.9; color: var(--white); }
+  .hero-title em { font-style: normal; color: var(--crimson); display: block; }
+
+  /* Logo image in hero */
+  .hero-logo-img {
+    display: block;
+    width: clamp(280px, 55vw, 680px);
+    height: auto;
+    margin: 0 auto 1.6rem;
+    filter: drop-shadow(0 4px 32px rgba(192,0,26,0.45)) drop-shadow(0 2px 8px rgba(0,0,0,0.9));
+  }
+  .hero-sub { font-size: 1.05rem; font-weight: 300; letter-spacing: 0.05em; color: var(--gray); max-width: 480px; margin: 1.6rem auto 2.8rem; }
+  .hero-cta { display: flex; gap: 1.1rem; flex-wrap: wrap; justify-content: center; }
+
+  /* Hero image banner — styled to match site */
+  .hero-image-banner {
+    position: relative; z-index: 1;
+    width: 100%; height: 420px; overflow: hidden;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    background: var(--dark);
+  }
+  .hero-image-banner img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center 20%;
+    display: block; opacity: 0.45;
+    filter: saturate(0.55) contrast(1.2) brightness(0.85);
+    transition: opacity 0.4s, transform 0.5s;
+  }
+  .hero-image-banner:hover img { opacity: 0.58; transform: scale(1.02); }
+  .hero-image-banner::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, var(--black) 0%, transparent 22%, transparent 70%, var(--black) 100%),
+                linear-gradient(to right, rgba(9,9,11,0.6), transparent 28%, transparent 72%, rgba(9,9,11,0.6));
+    pointer-events: none;
+  }
+  /* Crimson top accent line on banner */
+  .hero-image-banner::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; z-index: 2;
+    background: linear-gradient(90deg, transparent, var(--crimson), transparent);
+  }
+
+  .strip { position: relative; z-index: 1; background: var(--dark-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 1.5rem 0; overflow: hidden; }
+  .strip-inner { display: flex; gap: 4rem; align-items: center; animation: marquee 28s linear infinite; width: max-content; }
+  .strip-item { display: flex; align-items: center; gap: 0.9rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gray); white-space: nowrap; }
+  .strip-dot { width: 6px; height: 6px; background: var(--crimson); border-radius: 50%; flex-shrink: 0; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .feature-card { background: var(--dark); padding: 2.8rem 2.2rem; text-decoration: none; display: block; transition: background 0.22s; position: relative; overflow: hidden; }
+  .feature-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--crimson); transform: scaleX(0); transform-origin: left; transition: transform 0.32s; }
+  .feature-card:hover { background: var(--dark-2); }
+  .feature-card:hover::before { transform: scaleX(1); }
+  .feature-num { font-family: var(--font-display); font-size: 4rem; font-weight: 900; color: rgba(192,0,26,0.12); line-height: 1; margin-bottom: 1.2rem; }
+  .feature-tag { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.4rem; }
+  .feature-name { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--white); margin-bottom: 0.8rem; }
+  .feature-desc { font-size: 0.9rem; color: var(--gray); line-height: 1.65; }
+  .feature-arrow { display: inline-block; margin-top: 1.6rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--crimson); }
+
+  .timeline { position: relative; padding-left: 2.4rem; }
+  .timeline::before { content: ''; position: absolute; left: 0; top: 6px; bottom: 0; width: 1px; background: linear-gradient(180deg, var(--crimson) 0%, transparent 100%); }
+  .tl-item { position: relative; padding-bottom: 2.5rem; }
+  .tl-dot { position: absolute; left: -2.4rem; top: 6px; width: 9px; height: 9px; background: var(--crimson); border-radius: 50%; box-shadow: 0 0 10px rgba(192,0,26,0.7); transform: translateX(-4px); }
+  .tl-year { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.2rem; }
+  .tl-game { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; color: var(--white); margin-bottom: 0.35rem; }
+  .tl-text { font-size: 0.88rem; color: var(--gray); }
+
+  .quote-block { position: relative; z-index: 1; background: var(--dark-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 5rem 2rem; text-align: center; }
+  .quote-text { font-family: var(--font-display); font-size: clamp(1.3rem, 3vw, 2.1rem); font-weight: 400; color: var(--white); max-width: 780px; margin: 0 auto 1.2rem; line-height: 1.5; }
+  .quote-text em { color: var(--crimson); font-style: normal; }
+  .quote-attr { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
+
+  /* Character image row — site-matched */
+  .char-image-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px;
+    background: var(--border); border: 1px solid var(--border);
+    margin-top: 3rem;
+  }
+  .char-image-cell { position: relative; overflow: hidden; height: 280px; background: var(--dark); }
+  .char-image-cell img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center top;
+    opacity: 0.45; filter: saturate(0.55) contrast(1.2);
+    transition: opacity 0.3s, transform 0.4s; display: block;
+  }
+  .char-image-cell:hover img { opacity: 0.7; transform: scale(1.04); }
+  .char-image-cell::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--crimson); z-index: 2;
+    transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+  }
+  .char-image-cell:hover::before { transform: scaleX(1); }
+  .char-image-cell::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, var(--dark) 0%, rgba(9,9,11,0.3) 50%, transparent 100%); z-index: 1; }
+  .char-image-label { position: absolute; bottom: 1.4rem; left: 1.6rem; z-index: 2; }
+  .char-image-label-name { font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; color: var(--white); letter-spacing: 0.04em; }
+  .char-image-label-role { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase; color: var(--crimson); margin-bottom: 0.2rem; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index_ro.html"><img src="Logo.webp" alt="Devil May Cry" class="nav-logo-img"/></a>
+  <ul class="nav-links">
+    <li><a href="index_ro.html" class="active">Acasă</a></li>
+    <li><a href="characters_ro.html">Personaje</a></li>
+    <li><a href="dlcs_ro.html">DLC-uri</a></li>
+    <li><a href="news_ro.html">Știri &amp; Media</a></li>
+    <li><a href="clicker_ro.html" class="nav-btn" id="nav-clicker-btn">Devil Clicker</a></li>
+    <li><a href="login_ro.html" class="nav-btn" id="nav-login-btn">Autentificare</a></li>
+    <li><a href="signup_ro.html" class="nav-btn filled" id="nav-signup-btn">Înregistrare</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <!-- Video background -->
+  <div class="hero-video-bg">
+    <video id="hero-video" muted playsinline></video>
+    <div class="hero-video-dim"></div>
+  </div>
+  <div class="hero-glow"></div>
+  <div style="position:relative; z-index:1;">
+    <p class="hero-eyebrow anim-1">Fiul lui Sparda · Ucigaș de Demoni · Executorul Stilat</p>
+    <img src="Logo.webp" alt="Devil May Cry" class="hero-logo-img anim-2"/>
+    <p class="hero-sub anim-3">Hub-ul definitiv pentru fanii francizei legendare de la Capcom. Personaje, DLC-uri, lore, știri și adaptări — totul într-un singur loc.</p>
+    <div class="hero-cta anim-4">
+      <a href="characters_ro.html" class="btn btn-primary">Întâlnește Vânătorii</a>
+      <a href="news_ro.html" class="btn btn-outline">Ultimele Știri</a>
+    </div>
+  </div>
+</section>
+
+<!-- Hero image banner — styled to match site aesthetic -->
+<div class="hero-image-banner">
+  <img src="https://images.alphacoders.com/133/1330277.jpg" alt="Devil May Cry 5 — Dante, Nero și V" onerror="this.style.display='none'"/>
+</div>
+
+<div class="strip">
+  <div class="strip-inner">
+    <span class="strip-item"><span class="strip-dot"></span>DMC 1 — 2001</span>
+    <span class="strip-item"><span class="strip-dot"></span>DMC 2 — 2003</span>
+    <span class="strip-item"><span class="strip-dot"></span>DMC 3 — 2005</span>
+    <span class="strip-item"><span class="strip-dot"></span>DMC 4 — 2008</span>
+    <span class="strip-item"><span class="strip-dot"></span>DmC Reboot — 2013</span>
+    <span class="strip-item"><span class="strip-dot"></span>DMC 5 — 2019</span>
+    <span class="strip-item"><span class="strip-dot"></span>Serie Animată Netflix — 2024</span>
+    <span class="strip-item"><span class="strip-dot"></span>DMC 1 — 2001</span>
+    <span class="strip-item"><span class="strip-dot"></span>DMC 2 — 2003</span>
+    <span class="strip-item"><span class="strip-dot"></span>DMC 3 — 2005</span>
+    <span class="strip-item"><span class="strip-dot"></span>DMC 4 — 2008</span>
+    <span class="strip-item"><span class="strip-dot"></span>DmC Reboot — 2013</span>
+    <span class="strip-item"><span class="strip-dot"></span>DMC 5 — 2019</span>
+    <span class="strip-item"><span class="strip-dot"></span>Serie Animată Netflix — 2024</span>
+  </div>
+</div>
+
+<div style="background:var(--dark-2); position:relative; z-index:1; border-bottom:1px solid var(--border);">
+  <div class="section">
+    <div data-reveal style="margin-bottom:2.5rem;">
+      <p class="section-tag">Explorează Universul</p>
+      <h2 class="section-title">Tot ce e <span>DMC</span></h2>
+      <div class="divider"></div>
+    </div>
+    <div class="feature-grid" data-reveal>
+      <a class="feature-card" href="characters_ro.html">
+        <div class="feature-num">01</div>
+        <p class="feature-tag">Echipă</p>
+        <h3 class="feature-name">Personaje</h3>
+        <p class="feature-desc">De la fanfaronada cu părul argintiu a lui Dante până la ambiția rece a lui Vergil — intră în pielea fiecărui vânător, demon și anti-erou din franciză.</p>
+        <span class="feature-arrow">Explorează →</span>
+      </a>
+      <a class="feature-card" href="dlcs_ro.html">
+        <div class="feature-num">02</div>
+        <p class="feature-tag">Expansiuni</p>
+        <h3 class="feature-name">Conținut DLC</h3>
+        <p class="feature-desc">Tot conținutul adițional din serie — Bloody Palace, Vergil's Downfall, DLC-ul Vergil din DMC5 și fiecare campanie extra.</p>
+        <span class="feature-arrow">Explorează →</span>
+      </a>
+      <a class="feature-card" href="news_ro.html">
+        <div class="feature-num">03</div>
+        <p class="feature-tag">Actualizări &amp; Media</p>
+        <h3 class="feature-name">Știri &amp; Adaptări</h3>
+        <p class="feature-desc">Ultimele anunțuri, seria anime de pe Netflix, zvonurile despre adaptarea live-action și analize profunde ale lore-ului.</p>
+        <span class="feature-arrow">Explorează →</span>
+      </a>
+    </div>
+
+    <!-- Character image row — site-themed (no character card images changed, only layout/style) -->
+    <div class="char-image-row" data-reveal>
+      <div class="char-image-cell">
+        <img src="Dante.jpg" alt="Dante"/>
+        <div class="char-image-label">
+          <p class="char-image-label-role">Protagonist · Semi-Demon</p>
+          <p class="char-image-label-name">Dante</p>
+        </div>
+      </div>
+      <div class="char-image-cell">
+        <img src="Vergil.png" alt="Vergil"/>
+        <div class="char-image-label">
+          <p class="char-image-label-role">Anti-Erou · Semi-Demon</p>
+          <p class="char-image-label-name">Vergil</p>
+        </div>
+      </div>
+      <div class="char-image-cell">
+        <img src="Nero.webp" alt="Nero"/>
+        <div class="char-image-label">
+          <p class="char-image-label-role">Protagonist · Demon Parțial</p>
+          <p class="char-image-label-name">Nero</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="position:relative; z-index:1;">
+  <div class="section" style="display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:start;">
+    <div data-reveal>
+      <p class="section-tag">Călătoria</p>
+      <h2 class="section-title">Cronologia <span>Francizei</span></h2>
+      <div class="divider"></div>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-dot"></div><p class="tl-year">2001</p><h3 class="tl-game">Devil May Cry</h3><p class="tl-text">Debutul lui Dante pe PS2, pe Insula Mallet. Un amestec definitoriu de acțiune și horror gotic.</p></div>
+        <div class="tl-item"><div class="tl-dot"></div><p class="tl-year">2003</p><h3 class="tl-game">Devil May Cry 2</h3><p class="tl-text">Dante vs omul de afaceri Arius. O continuare controversată, dar care extinde lore-ul în Vie de Marli.</p></div>
+        <div class="tl-item"><div class="tl-dot"></div><p class="tl-year">2005</p><h3 class="tl-game">Devil May Cry 3: Dante's Awakening</h3><p class="tl-text">Prequel-ul capodoperă. Frații se înfruntă pe Temen-ni-gru. Sistemul de Stil este introdus.</p></div>
+        <div class="tl-item"><div class="tl-dot"></div><p class="tl-year">2008</p><h3 class="tl-game">Devil May Cry 4</h3><p class="tl-text">Nero intră în scenă. Ordinul Sabiei, Yamato și o nouă generație de vânători.</p></div>
+        <div class="tl-item"><div class="tl-dot"></div><p class="tl-year">2013</p><h3 class="tl-game">DmC: Devil May Cry (Reboot)</h3><p class="tl-text">Reimaginarea îndrăzneață a Ninja Theory. Dante renăscut în lumea vibrantă și anarhică din Limbo City.</p></div>
+        <div class="tl-item"><div class="tl-dot"></div><p class="tl-year">2019</p><h3 class="tl-game">Devil May Cry 5</h3><p class="tl-text">Dante, Nero &amp; V se unesc împotriva lui Urizen. Cea mai spectaculoasă intrare a seriei din punct de vedere tehnic.</p></div>
+        <div class="tl-item"><div class="tl-dot"></div><p class="tl-year">2024</p><h3 class="tl-game">Serie Animată Netflix</h3><p class="tl-text">Adaptarea animată a lui Adi Shankar aduce lumea vânătorilor de demoni unui public global.</p></div>
+      </div>
+    </div>
+    <div data-reveal style="padding-top:1rem;">
+      <p class="section-tag">Alătură-te Vânătorii</p>
+      <h2 class="section-title">Creează-ți <span>Contul</span></h2>
+      <div class="divider"></div>
+      <p style="color:var(--gray); font-size:0.95rem; margin-bottom:2rem; line-height:1.7;">Înregistrează-te pentru a urmări personajele tale preferate, a fi notificat despre noi DLC-uri și a te alătura comunității globale DMC.</p>
+      <div id="home-auth-state">
+        <!-- Dynamically rendered based on session -->
+      </div>
+      <div style="margin-top:3rem; padding:2rem; background:var(--dark-2); border:1px solid var(--border);">
+        <p class="section-tag" style="margin-bottom:1.2rem;">Statistici Comunitate</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+          <div><p style="font-family:var(--font-display); font-size:2.2rem; font-weight:900; color:var(--white);">48K</p><p style="font-size:0.72rem; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--gray);">Vânători Înregistrați</p></div>
+          <div><p style="font-family:var(--font-display); font-size:2.2rem; font-weight:900; color:var(--crimson);">6</p><p style="font-size:0.72rem; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--gray);">Jocuri Acoperite</p></div>
+          <div><p style="font-family:var(--font-display); font-size:2.2rem; font-weight:900; color:var(--gold);">24+</p><p style="font-size:0.72rem; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--gray);">Pachete DLC</p></div>
+          <div><p style="font-family:var(--font-display); font-size:2.2rem; font-weight:900; color:var(--white);">∞</p><p style="font-size:0.72rem; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--gray);">Ucideri Stilate</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="quote-block">
+  <p class="quote-text">"Sunt <em>motivat</em> de vânătoare. Când sângele meu de semi-demon fierbe… nimic nu mă poate opri."</p>
+  <p class="quote-attr">— Dante, Devil May Cry</p>
+</div>
+
+<footer>
+  <div class="footer-logo">Devil <span>May</span> Cry</div>
+  <nav class="footer-links">
+    <a href="index_ro.html">Acasă</a>
+    <a href="characters_ro.html">Personaje</a>
+    <a href="dlcs_ro.html">DLC-uri</a>
+    <a href="news_ro.html">Știri &amp; Media</a>
+    <a href="clicker_ro.html">Devil Clicker</a>
+    <a href="login_ro.html">Autentificare</a>
+    <a href="signup_ro.html">Înregistrare</a>
+  </nav>
+  <p class="footer-copy">Site creat de fani. Devil May Cry este o marcă înregistrată a Capcom Co., Ltd. Nu este afiliat cu Capcom.</p>
+</footer>
+
+<script>
+// ══════════════════════════════════════
+//  LOCALSTORAGE HELPERS (shared across all pages)
+// ══════════════════════════════════════
+const DMC_SESSION_KEY = 'dmc_session';
+const DMC_USERS_KEY   = 'dmc_users';
+
+function lsGetSession() {
+  try { return JSON.parse(localStorage.getItem(DMC_SESSION_KEY)); } catch { return null; }
+}
+function lsSetSession(user) {
+  localStorage.setItem(DMC_SESSION_KEY, JSON.stringify(user));
+}
+function lsClearSession() {
+  localStorage.removeItem(DMC_SESSION_KEY);
+}
+function lsGetUsers() {
+  try { return JSON.parse(localStorage.getItem(DMC_USERS_KEY)) || []; } catch { return []; }
+}
+function lsSaveUsers(arr) {
+  localStorage.setItem(DMC_USERS_KEY, JSON.stringify(arr));
+}
+
+// Seed demo accounts if empty
+(function seedUsers() {
+  if (lsGetUsers().length === 0) {
+    lsSaveUsers([
+      { id: 1, name: 'Dante',  email: 'dante@dmc.com',  password: 'spardason',    score: 88420 },
+      { id: 2, name: 'Vergil', email: 'vergil@dmc.com', password: 'yamato123',    score: 124300 },
+      { id: 3, name: 'Nero',   email: 'nero@dmc.com',   password: 'devilbringer', score: 56700 }
+    ]);
+  }
+})();
+
+// ── Dynamic nav: update login/signup buttons based on session ──
+(function updateNav() {
+  const sess = lsGetSession();
+  const loginBtn  = document.getElementById('nav-login-btn');
+  const signupBtn = document.getElementById('nav-signup-btn');
+  if (sess && loginBtn && signupBtn) {
+    loginBtn.textContent = sess.name;
+    loginBtn.href = '#';
+    loginBtn.addEventListener('click', e => {
+      e.preventDefault();
+      lsClearSession();
+      location.reload();
+    });
+    signupBtn.style.display = 'none';
+  }
+})();
+
+// ── Home auth state section ──
+(function renderHomeAuth() {
+  const sess = lsGetSession();
+  const el = document.getElementById('home-auth-state');
+  if (!el) return;
+  if (sess) {
+    el.innerHTML = `
+      <div style="padding:1.5rem; background:var(--dark-2); border:1px solid rgba(192,0,26,0.3); border-radius:2px; text-align:center; margin-bottom:1rem;">
+        <p style="font-family:var(--font-display); font-size:1.4rem; font-weight:900; color:var(--white); margin-bottom:0.3rem;">Bine ai revenit, ${sess.name}!</p>
+        <p style="font-size:0.8rem; color:var(--gray); margin-bottom:1rem;">Ești conectat ca vânător activ.</p>
+        <a href="clicker_ro.html" class="btn btn-primary" style="display:inline-block; margin-bottom:0.7rem;">Joacă Devil Clicker →</a>
+      </div>`;
+  } else {
+    el.innerHTML = `
+      <a href="signup_ro.html" class="btn btn-primary" style="display:block; text-align:center; margin-bottom:1rem;">Creează Cont Gratuit</a>
+      <p style="font-size:0.8rem; color:var(--gray); text-align:center;">Ești deja vânător? <a href="login_ro.html" style="color:var(--gold); text-decoration:none;">Autentifică-te aici →</a></p>`;
+  }
+})();
+
+// ══════════════════════════════════════
+//  INTERSECTION OBSERVER (reveal)
+// ══════════════════════════════════════
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('[data-reveal]').forEach(el => obs.observe(el));
+
+// ══════════════════════════════════════
+//  VIDEO BACKGROUND ROTATOR
+//  - Autoplay from page load (no refresh needed)
+//  - Never plays same video twice in a row
+//  - Pauses when tab hidden / browser minimized
+//  - Resumes on tab visibility restore
+// ══════════════════════════════════════
+(function() {
+  const videos  = ['video1.mp4', 'Video2.mp4', 'Video3.mp4', 'Video4.mp4'];
+  const videoEl = document.getElementById('hero-video');
+  let lastIndex = -1;
+  let paused    = false;
+
+  function pickNext() {
+    let idx;
+    do { idx = Math.floor(Math.random() * videos.length); } while (idx === lastIndex && videos.length > 1);
+    lastIndex = idx;
+    return videos[idx];
+  }
+
+  function playNext() {
+    const src = pickNext();
+    videoEl.src = src;
+    videoEl.load();
+    videoEl.play().catch(() => {});
+  }
+
+  videoEl.addEventListener('ended', () => {
+    if (!paused) playNext();
+  });
+
+  // Visibility API — pause/resume on tab switch or minimise
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      paused = true;
+      videoEl.pause();
+    } else {
+      paused = false;
+      videoEl.play().catch(() => {});
+    }
+  });
+
+  // Start immediately
+  playNext();
+})();
+</script>
+</body>
+</html>

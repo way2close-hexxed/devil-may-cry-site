@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DLC-uri — Devil May Cry</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+  .page-hero { padding: 10rem 2rem 5rem; position: relative; z-index: 1; text-align: center; }
+  .page-hero-title { font-family: var(--font-display); font-size: clamp(3rem, 7vw, 6rem); font-weight: 900; color: var(--white); line-height: 1; }
+  .page-hero-title span { color: var(--gold); }
+  .page-hero-sub { font-size: 1rem; color: var(--gray); max-width: 520px; margin: 1.4rem auto 0; }
+
+  .page-hero-image {
+    position: relative; width: 100%; height: 280px; overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .page-hero-image img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center 30%;
+    opacity: 0.4; filter: saturate(0.5) contrast(1.2); display: block;
+  }
+  .page-hero-image::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, var(--black) 0%, transparent 35%, transparent 65%, var(--black) 100%);
+  }
+
+  .dlc-group { margin-bottom: 4rem; }
+  .dlc-group-header {
+    display: flex; align-items: center; gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .dlc-game-badge {
+    font-family: var(--font-display); font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    padding: 0.4rem 1rem; border-radius: 2px;
+    background: var(--crimson); color: var(--white);
+    white-space: nowrap;
+  }
+  .dlc-game-badge.gold { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+  .dlc-group-title { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--white); }
+  .dlc-group-year { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2em; color: var(--gray); margin-left: auto; }
+
+  .dlc-list { display: flex; flex-direction: column; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .dlc-item {
+    background: var(--dark); display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center; gap: 2rem;
+    padding: 1.6rem 2rem;
+    transition: background 0.2s;
+    text-decoration: none;
+  }
+  .dlc-item:hover { background: var(--dark-2); }
+  .dlc-icon {
+    width: 52px; height: 52px;
+    background: var(--dark-3); border: 1px solid var(--border);
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 1.1rem; font-weight: 900;
+    color: var(--crimson); flex-shrink: 0;
+  }
+  .dlc-icon.gold { color: var(--gold); }
+  .dlc-info {}
+  .dlc-name { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; color: var(--white); margin-bottom: 0.3rem; }
+  .dlc-desc { font-size: 0.88rem; color: var(--gray); line-height: 1.5; }
+  .dlc-meta { text-align: right; flex-shrink: 0; }
+  .dlc-type {
+    display: inline-block; font-size: 0.62rem; font-weight: 700;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 0.3rem 0.8rem; border-radius: 2px;
+    border: 1px solid var(--border); color: var(--gray);
+    margin-bottom: 0.5rem;
+  }
+  .dlc-type.campaign { border-color: rgba(192,0,26,0.4); color: var(--crimson); }
+  .dlc-type.mode { border-color: var(--border-gold); color: var(--gold); }
+  .dlc-type.costume { border-color: rgba(74,144,217,0.4); color: #4A90D9; }
+  .dlc-price { font-size: 0.78rem; font-weight: 600; color: var(--gray); letter-spacing: 0.05em; }
+
+  .dlc-highlight {
+    background: var(--dark-2);
+    border: 1px solid var(--border);
+    padding: 3rem 2.5rem;
+    display: grid; grid-template-columns: 1fr 2fr;
+    gap: 3rem; align-items: center;
+    margin-bottom: 4rem;
+    position: relative; overflow: hidden;
+  }
+  .dlc-highlight::before {
+    content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 4px;
+    background: var(--gold);
+  }
+  .dlc-highlight-label { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.6rem; }
+  .dlc-highlight-name { font-family: var(--font-display); font-size: 2rem; font-weight: 900; color: var(--white); margin-bottom: 1rem; line-height: 1.1; }
+  .dlc-highlight-desc { font-size: 0.95rem; color: var(--gray); line-height: 1.7; }
+
+  .dlc-featured-image {
+    position: relative; border: 1px solid var(--border);
+    overflow: hidden; border-radius: 2px;
+    height: 220px;
+  }
+  .dlc-featured-image img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center top;
+    opacity: 0.55; filter: saturate(0.65) contrast(1.1);
+    display: block; transition: opacity 0.3s;
+  }
+  .dlc-featured-image:hover img { opacity: 0.75; }
+  .dlc-featured-image::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(192,0,26,0.15) 0%, transparent 60%);
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index_ro.html"><img src="Logo.webp" alt="Devil May Cry" class="nav-logo-img"/></a>
+  <ul class="nav-links">
+    <li><a href="index_ro.html">Acasă</a></li>
+    <li><a href="characters_ro.html">Personaje</a></li>
+    <li><a href="dlcs_ro.html" class="active">DLC-uri</a></li>
+    <li><a href="news_ro.html">Știri &amp; Media</a></li>
+    <li><a href="clicker_ro.html" class="nav-btn">Devil Clicker</a></li>
+    <li><a href="login_ro.html" class="nav-btn" id="nav-login-btn">Autentificare</a></li>
+    <li><a href="signup_ro.html" class="nav-btn filled" id="nav-signup-btn">Înregistrare</a></li>
+  </ul>
+</nav>
+
+<div class="page-hero">
+  <p class="section-tag anim-1">Expansiuni &amp; Conținut Extra</p>
+  <h1 class="page-hero-title anim-2">Toate <span>DLC</span>-urile</h1>
+  <p class="page-hero-sub anim-3">Fiecare piesă de conținut adițional lansată în franciza Devil May Cry — campanii, moduri, costume și multe altele.</p>
+</div>
+
+<div class="page-hero-image">
+  <img src="Vergil.png" alt="Vergil DLC" onerror="this.style.display='none'"/>
+</div>
+
+<div style="position:relative; z-index:1;">
+  <div class="section" style="padding-top:3rem;">
+
+    <!-- FEATURED -->
+    <div class="dlc-highlight anim-3" data-reveal>
+      <div>
+        <div class="dlc-featured-image">
+          <img src="Vergil.png" alt="Vergil DMC5" onerror="this.parentElement.style.display='none'"/>
+        </div>
+      </div>
+      <div>
+        <p class="dlc-highlight-label">Cel Mai Notabil DLC</p>
+        <h2 class="dlc-highlight-name">Vergil — Devil May Cry 5</h2>
+        <p style="font-size:0.72rem; font-weight:700; letter-spacing:0.2em; text-transform:uppercase; color:var(--gray); margin-top:0.5rem;">Lansat în 2020 · Ediție Specială</p>
+        <p class="dlc-highlight-desc">Cel mai aclamat DLC din franciză. Joacă ca Vergil cu setul său complet de mișcări — Yamato, Beowulf și capacitatea de a invoca săbii. Include o super mutare nouă Judgement Cut End, un Devil Trigger unic și un sistem de progresie complet refăcut. Disponibil separat sau ca parte a Ediției Speciale.</p>
+        <div style="margin-top:1.5rem; display:flex; gap:1rem; flex-wrap:wrap;">
+          <span class="dlc-type campaign" style="margin:0;">Campanie Completă</span>
+          <span class="dlc-type mode" style="margin:0;">Modul Turbo</span>
+          <span class="dlc-type" style="margin:0;">Modul Legendary Dark Knight</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DMC 3 -->
+    <div class="dlc-group" data-reveal>
+      <div class="dlc-group-header">
+        <span class="dlc-game-badge">DMC 3</span>
+        <h3 class="dlc-group-title">Devil May Cry 3: Special Edition</h3>
+        <span class="dlc-group-year">2006</span>
+      </div>
+      <div class="dlc-list">
+        <div class="dlc-item">
+          <div class="dlc-icon" style="overflow:hidden;padding:0;background:none;border:none;">
+            <img src="Vergil_s-Campaign.jpg" alt="Vergil's Campaign" style="width:52px;height:52px;object-fit:cover;opacity:0.8;filter:saturate(0.7) contrast(1.1);display:block;"/>
+          </div>
+          <div class="dlc-info">
+            <h4 class="dlc-name">Campania lui Vergil</h4>
+            <p class="dlc-desc">Joacă toate misiunile ca Vergil cu setul său complet de mișcări, inclusiv Yamato, Beowulf și Force Edge. O povestire alternativă completă a evenimentelor din perspectiva gemenilor.</p>
+          </div>
+          <div class="dlc-meta"><span class="dlc-type campaign">Campanie Completă</span><p class="dlc-price">Inclus în SE</p></div>
+        </div>
+        <div class="dlc-item">
+          <div class="dlc-icon" style="overflow:hidden;padding:0;background:none;border:none;">
+            <img src="bloody-palace.webp" alt="Bloody Palace" style="width:52px;height:52px;object-fit:cover;opacity:0.8;filter:saturate(0.7) contrast(1.1);display:block;"/>
+          </div> Luptă prin 9.999 de etaje cu valuri din ce în ce mai brutale de inamici. Joacă atât cu Dante, cât și cu Vergil.</p>
+          </div>
+          <div class="dlc-meta"><span class="dlc-type mode">Mod Supraviețuire</span><p class="dlc-price">Inclus în SE</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DmC -->
+    <div class="dlc-group" data-reveal>
+      <div class="dlc-group-header">
+        <span class="dlc-game-badge">DmC</span>
+        <h3 class="dlc-group-title">DmC: Devil May Cry (Reboot Ninja Theory)</h3>
+        <span class="dlc-group-year">2013</span>
+      </div>
+      <div class="dlc-list">
+        <div class="dlc-item">
+          <div class="dlc-icon gold" style="overflow:hidden;padding:0;background:none;border:none;">
+            <img src="Vergils_Downfall_HQ.webp" alt="Vergil's Downfall" style="width:52px;height:52px;object-fit:cover;opacity:0.8;filter:saturate(0.7) contrast(1.1);display:block;"/>
+          </div>
+          <div class="dlc-info">
+            <h4 class="dlc-name">Vergil's Downfall</h4>
+            <p class="dlc-desc">Un DLC de poveste standalone urmărind Vergil alternativ după evenimentele jocului principal. Explorează descendența sa într-o obsesie pentru putere pe parcursul a 6 misiuni noi cu mecanici unice.</p>
+          </div>
+          <div class="dlc-meta"><span class="dlc-type campaign">DLC Poveste</span><p class="dlc-price">Standalone / Bundle</p></div>
+        </div>
+        <div class="dlc-item">
+          <div class="dlc-icon" style="overflow:hidden;padding:0;background:none;border:none;">
+            <img src="Costume-pack.webp" alt="Costume Pack" style="width:52px;height:52px;object-fit:cover;opacity:0.8;filter:saturate(0.7) contrast(1.1);display:block;"/>
+          </div>
+          <div class="dlc-info">
+            <h4 class="dlc-name">Pachete de Costume</h4>
+            <p class="dlc-desc">Skinul clasic Dante din DMC1, Samurai Pack și costumul Demon Hunter. Bundle-uri pur cosmetice fără modificări de gameplay.</p>
+          </div>
+          <div class="dlc-meta"><span class="dlc-type costume">Cosmetic</span><p class="dlc-price">Diverse</p></div>
+        </div>
+        <div class="dlc-item">
+          <div class="dlc-icon" style="overflow:hidden;padding:0;background:none;border:none;">
+            <img src="bloody-palace.webp" alt="Bloody Palace" style="width:52px;height:52px;object-fit:cover;opacity:0.8;filter:saturate(0.7) contrast(1.1);display:block;"/>
+          </div>
+          <div class="dlc-info">
+            <h4 class="dlc-name">Modul Bloody Palace</h4>
+            <p class="dlc-desc">Actualizare gratuită care adaugă modul de supraviețuire pe 101 etaje adaptat pentru mecanicile de combo ale reboot-ului și estetica Limbo.</p>
+          </div>
+          <div class="dlc-meta"><span class="dlc-type mode">Actualizare Gratuită</span><p class="dlc-price">Gratuit</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DMC 5 -->
+    <div class="dlc-group" data-reveal>
+      <div class="dlc-group-header">
+        <span class="dlc-game-badge">DMC 5</span>
+        <h3 class="dlc-group-title">Devil May Cry 5 &amp; Ediție Specială</h3>
+        <span class="dlc-group-year">2019 — 2020</span>
+      </div>
+      <div class="dlc-list">
+        <div class="dlc-item">
+          <div class="dlc-icon gold" style="overflow:hidden;padding:0;background:none;border:none;">
+            <img src="Vergil.png" alt="Vergil" style="width:52px;height:52px;object-fit:cover;opacity:0.8;filter:saturate(0.7) contrast(1.1);display:block;"/>
+          </div>
+          <div class="dlc-info">
+            <h4 class="dlc-name">Vergil — Personaj Jucabil (SE)</h4>
+            <p class="dlc-desc">DLC-ul de referință din serie. Campania completă a lui Vergil cu un set nou de mișcări, Sin Devil Trigger, mecanica Concentration și un stil de joc complet unic. Disponibil și separat pe PC.</p>
+          </div>
+          <div class="dlc-meta"><span class="dlc-type campaign">Campanie Completă</span><p class="dlc-price">~£6.99 / Inclus în SE</p></div>
+        </div>
+        <div class="dlc-item">
+          <div class="dlc-icon" style="overflow:hidden;padding:0;background:none;border:none;">
+            <img src="bloody-palace.webp" alt="Bloody Palace" style="width:52px;height:52px;object-fit:cover;opacity:0.8;filter:saturate(0.7) contrast(1.1);display:block;"/>
+          </div>
+          <div class="dlc-info">
+            <h4 class="dlc-name">Bloody Palace</h4>
+            <p class="dlc-desc">Conținut gratuit post-lansare. Suportă toți trei protagoniști — Dante, Nero și V — în gauntlet-ul de 101 etaje. Solo și co-op simultan în SE.</p>
+          </div>
+          <div class="dlc-meta"><span class="dlc-type mode">Actualizare Gratuită</span><p class="dlc-price">Gratuit</p></div>
+        </div>
+        <div class="dlc-item">
+          <div class="dlc-icon" style="overflow:hidden;padding:0;background:none;border:none;">
+            <img src="devilbreaker.webp" alt="Devil Breaker" style="width:52px;height:52px;object-fit:cover;opacity:0.8;filter:saturate(0.7) contrast(1.1);display:block;"/>
+          </div>
+          <div class="dlc-info">
+            <h4 class="dlc-name">Devil Breaker-e Adiționale (Nero)</h4>
+            <p class="dlc-desc">Trei unități de braț extra pentru Nero — Pasta Breaker, Sweet Surrender și Gerbera GP01. Extra-uri pur cosmetice/situaționale pentru jucătorii dedicați lui Nero.</p>
+          </div>
+          <div class="dlc-meta"><span class="dlc-type costume">Echipament</span><p class="dlc-price">~£1.99 fiecare</p></div>
+        </div>
+        <div class="dlc-item">
+          <div class="dlc-icon" style="overflow:hidden;padding:0;background:none;border:none;">
+            <img src="costumepacks5.jpg" alt="Costume Packs" style="width:52px;height:52px;object-fit:cover;opacity:0.8;filter:saturate(0.7) contrast(1.1);display:block;"/>
+          </div>
+          <div class="dlc-info">
+            <h4 class="dlc-name">Pachete de Costume</h4>
+            <p class="dlc-desc">Culori EX pentru toți cei trei protagoniști, plus armele din Deluxe Edition și taunt-urile extra. Adaosuri pur cosmetice incluse în Deluxe și Royal Editions.</p>
+          </div>
+          <div class="dlc-meta"><span class="dlc-type costume">Cosmetic</span><p class="dlc-price">Deluxe / Royal Incl.</p></div>
+        </div>
+        <div class="dlc-item">
+          <div class="dlc-icon" style="overflow:hidden;padding:0;background:none;border:none;">
+            <img src="specialedition.jpg" alt="Ediție Specială" style="width:52px;height:52px;object-fit:cover;opacity:0.8;filter:saturate(0.7) contrast(1.1);display:block;"/>
+          </div>
+          <div class="dlc-info">
+            <h4 class="dlc-name">Exclusivități Ediție Specială</h4>
+            <p class="dlc-desc">Modul Turbo (jocul rulează cu 20% mai rapid), dificultatea Legendary Dark Knight și cheats-uri super-puternice pentru Dante. Disponibil pe PS5, Xbox Series X|S și PC.</p>
+          </div>
+          <div class="dlc-meta"><span class="dlc-type mode">Mod de Joc</span><p class="dlc-price">Ediție Specială</p></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">Devil <span>May</span> Cry</div>
+  <nav class="footer-links">
+    <a href="index_ro.html">Acasă</a>
+    <a href="characters_ro.html">Personaje</a>
+    <a href="dlcs_ro.html">DLC-uri</a>
+    <a href="news_ro.html">Știri &amp; Media</a>
+    <a href="clicker_ro.html">Devil Clicker</a>
+    <a href="login_ro.html">Autentificare</a>
+    <a href="signup_ro.html">Înregistrare</a>
+  </nav>
+  <p class="footer-copy">Site creat de fani. Devil May Cry este o marcă înregistrată a Capcom Co., Ltd. Nu este afiliat cu Capcom.</p>
+</footer>
+
+<script>
+// ── Dynamic nav based on localStorage session ──
+const DMC_SESSION_KEY = 'dmc_session';
+function lsGetSession() { try { return JSON.parse(localStorage.getItem(DMC_SESSION_KEY)); } catch { return null; } }
+function lsClearSession() { localStorage.removeItem(DMC_SESSION_KEY); }
+
+(function updateNav() {
+  const sess = lsGetSession();
+  const loginBtn  = document.getElementById('nav-login-btn');
+  const signupBtn = document.getElementById('nav-signup-btn');
+  if (sess && loginBtn) {
+    loginBtn.textContent = sess.name;
+    loginBtn.classList.add('filled');
+    loginBtn.addEventListener('click', e => { e.preventDefault(); lsClearSession(); location.reload(); });
+    if (signupBtn) signupBtn.style.display = 'none';
+  }
+})();
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('[data-reveal]').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>

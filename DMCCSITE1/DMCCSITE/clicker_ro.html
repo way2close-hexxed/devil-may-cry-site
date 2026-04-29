@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Devil Clicker — Devil May Cry</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+
+  .clicker-page {
+    flex: 1;
+    padding: 8rem 2rem 4rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .clicker-header { text-align: center; margin-bottom: 3rem; }
+  .clicker-header .section-tag { margin-bottom: 0.5rem; }
+  .clicker-header h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 900; color: var(--white); line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .clicker-header h1 span { color: var(--crimson); }
+  .clicker-header p { color: var(--gray); font-size: 0.95rem; }
+
+  .clicker-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 2rem;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .clicker-layout { grid-template-columns: 1fr; }
+  }
+
+  /* ── MAIN CLICKER ── */
+  .clicker-main { display: flex; flex-direction: column; align-items: center; gap: 2rem; }
+
+  .score-display {
+    text-align: center;
+    background: var(--dark-2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 2rem 3rem;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+  .score-display::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--crimson), var(--gold));
+  }
+  .score-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.38em; text-transform: uppercase; color: var(--gray); margin-bottom: 0.4rem; }
+  .score-value {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    font-weight: 900; color: var(--white);
+    line-height: 1; margin-bottom: 0.2rem;
+  }
+  .score-value span { color: var(--crimson); }
+  .score-per-click {
+    font-size: 0.8rem; color: var(--gold); font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+  .score-total-label { font-size: 0.72rem; color: var(--gray); margin-top: 0.8rem; }
+
+  /* STYLE RANK */
+  .style-rank {
+    display: flex; align-items: center; justify-content: center; gap: 1rem;
+    margin-top: 1rem;
+  }
+  .style-rank-badge {
+    font-family: var(--font-display);
+    font-size: 1.8rem; font-weight: 900;
+    padding: 0.3rem 1rem;
+    border: 2px solid currentColor;
+    border-radius: 2px;
+    transition: all 0.3s;
+    letter-spacing: 0.08em;
+  }
+  .rank-d { color: #78788A; border-color: #78788A; }
+  .rank-c { color: #4a9eff; border-color: #4a9eff; }
+  .rank-b { color: #22c55e; border-color: #22c55e; }
+  .rank-a { color: var(--gold); border-color: var(--gold); }
+  .rank-s { color: var(--crimson-glow); border-color: var(--crimson-glow); text-shadow: 0 0 20px var(--crimson-glow); }
+  .rank-ss { color: #ff6b35; border-color: #ff6b35; text-shadow: 0 0 24px #ff6b35; }
+  .rank-sss { color: var(--white); border-color: var(--white); text-shadow: 0 0 30px rgba(255,255,255,0.8); animation: sssGlow 1.5s ease-in-out infinite alternate; }
+  @keyframes sssGlow {
+    from { box-shadow: 0 0 20px rgba(255,255,255,0.3); }
+    to { box-shadow: 0 0 40px rgba(255,43,66,0.6); border-color: var(--crimson-glow); color: var(--crimson-glow); }
+  }
+  .style-rank-text { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gray); }
+
+  /* THE CLICK BUTTON */
+  .clicker-btn-wrap { position: relative; }
+  .clicker-btn {
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(192,0,26,0.25), rgba(9,9,11,0.9));
+    border: 3px solid var(--crimson);
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: transform 0.08s, box-shadow 0.12s, border-color 0.2s;
+    box-shadow: 0 0 30px rgba(192,0,26,0.3), inset 0 0 30px rgba(192,0,26,0.05);
+    position: relative; overflow: hidden;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .clicker-btn::before {
+    content: '';
+    position: absolute; inset: 6px;
+    border-radius: 50%;
+    border: 1px solid rgba(192,0,26,0.3);
+  }
+  .clicker-btn::after {
+    content: '';
+    position: absolute; inset: 16px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.1);
+  }
+  .clicker-btn:hover {
+    box-shadow: 0 0 50px rgba(192,0,26,0.5), inset 0 0 40px rgba(192,0,26,0.1);
+    border-color: var(--crimson-glow);
+  }
+  .clicker-btn:active {
+    transform: scale(0.93);
+    box-shadow: 0 0 20px rgba(192,0,26,0.7), inset 0 0 50px rgba(192,0,26,0.2);
+  }
+  .clicker-btn-icon {
+    font-size: 4rem; line-height: 1; margin-bottom: 0.2rem;
+    transition: transform 0.08s;
+    z-index: 1;
+  }
+  .clicker-btn-text {
+    font-family: var(--font-display);
+    font-size: 0.55rem; font-weight: 700;
+    letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--crimson); z-index: 1;
+  }
+  .clicker-btn.clicked .clicker-btn-icon { transform: scale(1.15) rotate(-8deg); }
+
+  /* Floating +N popups */
+  .float-popup {
+    position: absolute;
+    font-family: var(--font-display);
+    font-weight: 900;
+    color: var(--crimson-glow);
+    font-size: 1.4rem;
+    pointer-events: none;
+    z-index: 100;
+    animation: floatUp 0.9s ease-out forwards;
+    text-shadow: 0 0 10px rgba(255,43,66,0.8);
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-80px) scale(0.6); }
+  }
+
+  /* ── UPGRADES PANEL ── */
+  .upgrades-panel {
+    display: flex; flex-direction: column; gap: 1.5rem;
+  }
+
+  .upgrades-panel-title {
+    font-family: var(--font-display);
+    font-size: 1.2rem; font-weight: 700; color: var(--white);
+    border-bottom: 1px solid var(--border); padding-bottom: 0.8rem;
+  }
+  .upgrades-panel-title span { color: var(--gold); }
+
+  .upgrade-card {
+    background: var(--dark-2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 1.2rem 1.4rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 1rem;
+    position: relative; overflow: hidden;
+  }
+  .upgrade-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--crimson); transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
+  }
+  .upgrade-card:hover:not(.locked):not(.maxed) {
+    border-color: rgba(192,0,26,0.5);
+    background: var(--dark-3);
+  }
+  .upgrade-card:hover:not(.locked):not(.maxed)::before { transform: scaleX(1); }
+  .upgrade-card.can-afford { border-color: rgba(192,0,26,0.4); }
+  .upgrade-card.locked { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.6); }
+  .upgrade-card.maxed { border-color: rgba(201,168,76,0.4); cursor: default; }
+  .upgrade-card.maxed::before { background: var(--gold); transform: scaleX(1); }
+
+  .upgrade-icon { font-size: 2rem; flex-shrink: 0; width: 44px; text-align: center; }
+  .upgrade-info { flex: 1; min-width: 0; }
+  .upgrade-name { font-family: var(--font-display); font-size: 0.9rem; font-weight: 700; color: var(--white); margin-bottom: 0.1rem; }
+  .upgrade-desc { font-size: 0.72rem; color: var(--gray); line-height: 1.4; margin-bottom: 0.3rem; }
+  .upgrade-level-row { display: flex; align-items: center; gap: 0.5rem; }
+  .upgrade-level-dots { display: flex; gap: 3px; }
+  .level-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+  .level-dot.filled { background: var(--crimson); box-shadow: 0 0 4px rgba(192,0,26,0.7); }
+  .level-dot.filled.gold { background: var(--gold); box-shadow: 0 0 4px rgba(201,168,76,0.7); }
+
+  .upgrade-cost {
+    font-family: var(--font-display);
+    font-size: 0.75rem; font-weight: 700;
+    color: var(--gold); text-align: right; flex-shrink: 0;
+  }
+  .upgrade-cost.affordable { color: var(--crimson-glow); }
+  .upgrade-cost.maxed-text { color: var(--gold); }
+
+  /* ── AUTO CLICKER PASSIVE ── */
+  .passive-row {
+    display: flex; justify-content: space-between;
+    background: var(--dark-3); border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 2px; padding: 0.8rem 1rem;
+    font-size: 0.78rem; color: var(--gray);
+  }
+  .passive-row strong { color: var(--gold); }
+
+  /* ── AUTH PANEL ── */
+  .auth-mini-panel {
+    background: var(--dark-2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 1.5rem;
+    position: relative; overflow: hidden;
+  }
+  .auth-mini-panel::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--crimson), var(--gold));
+  }
+  .auth-mini-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--white); margin-bottom: 1rem; }
+  .auth-mini-title span { color: var(--crimson); }
+  .auth-tabs { display: flex; gap: 0; margin-bottom: 1.2rem; border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
+  .auth-tab {
+    flex: 1; padding: 0.5rem; text-align: center;
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;
+    cursor: pointer; background: transparent; color: var(--gray);
+    border: none; transition: all 0.2s; font-family: var(--font-body);
+  }
+  .auth-tab.active { background: var(--crimson); color: var(--white); }
+  .auth-tab-content { display: none; }
+  .auth-tab-content.active { display: block; }
+  .mini-input {
+    width: 100%;
+    background: var(--dark-3);
+    border: 1px solid rgba(120,120,138,0.25);
+    border-radius: 2px;
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    padding: 0.65rem 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 0.7rem;
+    -webkit-appearance: none;
+  }
+  .mini-input::placeholder { color: rgba(120,120,138,0.4); }
+  .mini-input:focus { border-color: var(--crimson); }
+  .mini-btn {
+    width: 100%; padding: 0.7rem;
+    background: var(--crimson); color: var(--white);
+    border: 1px solid var(--crimson); border-radius: 2px;
+    font-family: var(--font-body); font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.2s;
+    margin-top: 0.2rem;
+  }
+  .mini-btn:hover { background: var(--crimson-glow); border-color: var(--crimson-glow); }
+  .auth-status {
+    font-size: 0.75rem; margin-top: 0.8rem; padding: 0.5rem 0.8rem;
+    border-radius: 2px; border: 1px solid transparent; display: none;
+  }
+  .auth-status.ok { color: #22c55e; border-color: rgba(34,197,94,0.3); background: rgba(34,197,94,0.05); }
+  .auth-status.err { color: #ff4d60; border-color: rgba(255,77,96,0.3); background: rgba(255,77,96,0.05); }
+
+  .logged-in-state { display: none; text-align: center; padding: 0.5rem; }
+  .logged-in-state .logged-name { font-family: var(--font-display); font-size: 1.3rem; font-weight: 900; color: var(--white); margin-bottom: 0.3rem; }
+  .logged-in-state .logged-sub { font-size: 0.72rem; color: var(--gray); }
+  .logged-in-state .logout-btn {
+    margin-top: 1rem; padding: 0.5rem 1.5rem;
+    background: transparent; color: var(--crimson); border: 1px solid var(--crimson);
+    border-radius: 2px; cursor: pointer; font-family: var(--font-body);
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .logged-in-state .logout-btn:hover { background: var(--crimson); color: var(--white); }
+
+  /* ── LEADERBOARD MINI ── */
+  .lb-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .lb-rank { font-family: var(--font-display); font-size: 0.75rem; font-weight: 900; color: var(--gray); width: 20px; text-align: center; }
+  .lb-rank.gold { color: var(--gold); }
+  .lb-name { flex: 1; font-size: 0.8rem; font-weight: 600; color: var(--light); }
+  .lb-score { font-size: 0.75rem; color: var(--crimson); font-weight: 700; }
+
+  /* ── MILESTONES ── */
+  .milestones-list { display: flex; flex-direction: column; gap: 0.5rem; }
+  .milestone-item {
+    display: flex; align-items: center; gap: 0.8rem;
+    padding: 0.6rem 0.8rem;
+    background: var(--dark-3); border-radius: 2px;
+    border: 1px solid rgba(255,255,255,0.04);
+    font-size: 0.78rem; color: var(--gray);
+    opacity: 0.4; transition: opacity 0.4s, border-color 0.4s;
+  }
+  .milestone-item.achieved { opacity: 1; border-color: rgba(192,0,26,0.3); color: var(--light); }
+  .milestone-icon { font-size: 1.1rem; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index_ro.html"><img src="Logo.webp" alt="Devil May Cry" class="nav-logo-img"/></a>
+  <ul class="nav-links">
+    <li><a href="index_ro.html">Acasă</a></li>
+    <li><a href="characters_ro.html">Personaje</a></li>
+    <li><a href="dlcs_ro.html">DLC-uri</a></li>
+    <li><a href="news_ro.html">Știri &amp; Media</a></li>
+    <li><a href="clicker_ro.html" class="active nav-btn filled">Devil Clicker</a></li>
+    <li><a href="login_ro.html" class="nav-btn">Autentificare</a></li>
+  </ul>
+</nav>
+
+<div class="clicker-page">
+  <div class="clicker-header anim-1">
+    <p class="section-tag">Mini-Joc Exclusiv</p>
+    <h1>Devil <span>Clicker</span></h1>
+    <p>Execuții stilate. Acumulează Stylish Points. Devino un vânător legendar.</p>
+  </div>
+
+  <div class="clicker-layout">
+    <!-- LEFT: MAIN CLICKER -->
+    <div class="clicker-main">
+
+      <!-- Score -->
+      <div class="score-display">
+        <p class="score-label">Stylish Points</p>
+        <div class="score-value" id="score-display">0 <span>SP</span></div>
+        <div class="score-per-click" id="per-click-display">+1 SP per click</div>
+        <div class="passive-row" style="margin-top:1rem;" id="passive-display" style="display:none">
+          <span>Auto SP/sec:</span><strong id="auto-rate">0</strong>
+        </div>
+        <div class="style-rank">
+          <div class="style-rank-badge rank-d" id="style-badge">D</div>
+          <span class="style-rank-text" id="style-label">Deficient</span>
+        </div>
+        <p class="score-total-label">Total acumulat: <strong id="total-display" style="color:var(--gold)">0 SP</strong></p>
+      </div>
+
+      <!-- THE BUTTON -->
+      <div class="clicker-btn-wrap">
+        <button class="clicker-btn" id="click-btn" title="Atacă!">
+          <div class="clicker-btn-icon">⚔️</div>
+          <span class="clicker-btn-text">Atacă!</span>
+        </button>
+      </div>
+
+      <!-- Milestones -->
+      <div style="width:100%; background:var(--dark-2); border:1px solid var(--border); border-radius:2px; padding:1.5rem;">
+        <p class="section-tag" style="margin-bottom:1rem;">Realizări</p>
+        <div class="milestones-list" id="milestones-list">
+          <div class="milestone-item" data-threshold="100" data-id="m1">
+            <span class="milestone-icon">🗡️</span>
+            <span>Primul Contact — 100 SP acumulat</span>
+          </div>
+          <div class="milestone-item" data-threshold="1000" data-id="m2">
+            <span class="milestone-icon">🔥</span>
+            <span>Vânător Serios — 1.000 SP acumulat</span>
+          </div>
+          <div class="milestone-item" data-threshold="10000" data-id="m3">
+            <span class="milestone-icon">💀</span>
+            <span>Ucigaș de Demoni — 10.000 SP acumulat</span>
+          </div>
+          <div class="milestone-item" data-threshold="100000" data-id="m4">
+            <span class="milestone-icon">⚡</span>
+            <span>Fiul lui Sparda — 100.000 SP acumulat</span>
+          </div>
+          <div class="milestone-item" data-threshold="1000000" data-id="m5">
+            <span class="milestone-icon">👑</span>
+            <span>Legendă — 1.000.000 SP acumulat</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: SIDE PANEL -->
+    <div class="upgrades-panel">
+
+      <!-- AUTH -->
+      <div class="auth-mini-panel">
+        <p class="auth-mini-title"><span>🔑</span> Cont Vânător</p>
+
+        <div id="auth-forms">
+          <div class="auth-tabs">
+            <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+            <button class="auth-tab" onclick="switchTab('register')">Înregistrare</button>
+          </div>
+
+          <div class="auth-tab-content active" id="tab-login">
+            <input class="mini-input" type="email" id="login-email" placeholder="Email"/>
+            <input class="mini-input" type="password" id="login-pass" placeholder="Parolă"/>
+            <button class="mini-btn" onclick="doLogin()">Intră în Luptă</button>
+            <div class="auth-status" id="login-status"></div>
+          </div>
+
+          <div class="auth-tab-content" id="tab-register">
+            <input class="mini-input" type="text" id="reg-name" placeholder="Nume Vânător"/>
+            <input class="mini-input" type="email" id="reg-email" placeholder="Email"/>
+            <input class="mini-input" type="password" id="reg-pass" placeholder="Parolă (min. 8 caractere)"/>
+            <button class="mini-btn" onclick="doRegister()">Alătură-te Vânătorii</button>
+            <div class="auth-status" id="reg-status"></div>
+          </div>
+        </div>
+
+        <div class="logged-in-state" id="logged-in-state">
+          <p class="logged-name" id="logged-name">—</p>
+          <p class="logged-sub">Vânător activ · Scorul tău este salvat</p>
+          <button class="logout-btn" onclick="doLogout()">Deconectare</button>
+        </div>
+      </div>
+
+      <!-- UPGRADES -->
+      <div>
+        <p class="upgrades-panel-title">Îmbunătățiri <span>Stil</span></p>
+        <div id="upgrades-container" style="display:flex; flex-direction:column; gap:0.7rem; margin-top:0.8rem;">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- MINI LEADERBOARD -->
+      <div style="background:var(--dark-2); border:1px solid var(--border); border-radius:2px; padding:1.2rem;">
+        <p class="section-tag" style="margin-bottom:0.8rem;">Clasament</p>
+        <div id="leaderboard">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">Devil <span>May</span> Cry</div>
+  <nav class="footer-links">
+    <a href="index_ro.html">Acasă</a>
+    <a href="characters_ro.html">Personaje</a>
+    <a href="dlcs_ro.html">DLC-uri</a>
+    <a href="news_ro.html">Știri &amp; Media</a>
+    <a href="clicker_ro.html">Devil Clicker</a>
+    <a href="login_ro.html">Autentificare</a>
+  </nav>
+  <p class="footer-copy">Site creat de fani. Devil May Cry este o marcă înregistrată a Capcom Co., Ltd. Nu este afiliat cu Capcom.</p>
+</footer>
+
+<script>
+// ════════════════════════════════════════
+//  JSON USER DATABASE (localStorage-backed)
+// ════════════════════════════════════════
+const DB_KEY = 'dmc_users';
+const SESSION_KEY = 'dmc_session';
+
+function getUsers() {
+  try { return JSON.parse(localStorage.getItem(DB_KEY)) || []; } catch { return []; }
+}
+function saveUsers(arr) { localStorage.setItem(DB_KEY, JSON.stringify(arr)); }
+function getSession() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch { return null; }
+}
+function setSession(user) { localStorage.setItem(SESSION_KEY, JSON.stringify(user)); }
+function clearSession() { localStorage.removeItem(SESSION_KEY); }
+
+// Seed demo accounts if empty
+(function seedUsers() {
+  if (getUsers().length === 0) {
+    saveUsers([
+      { id: 1, name: "Dante", email: "dante@dmc.com", password: "spardason", score: 88420 },
+      { id: 2, name: "Vergil", email: "vergil@dmc.com", password: "yamato123", score: 124300 },
+      { id: 3, name: "Nero",  email: "nero@dmc.com",   password: "devilbringer", score: 56700 }
+    ]);
+  }
+})();
+
+function showStatus(id, msg, ok) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.className = 'auth-status ' + (ok ? 'ok' : 'err');
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 3000);
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0) === (tab==='login')));
+  document.querySelectorAll('.auth-tab-content').forEach((c,i) => c.classList.toggle('active', (i===0) === (tab==='login')));
+}
+
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-pass').value;
+  const users = getUsers();
+  const user  = users.find(u => u.email === email && u.password === pass);
+  if (!user) { showStatus('login-status', '❌ Email sau parolă incorectă.', false); return; }
+  setSession(user);
+  renderAuthState();
+  showStatus('login-status', '✅ Bine ai revenit, ' + user.name + '!', true);
+}
+
+function doRegister() {
+  const name  = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass  = document.getElementById('reg-pass').value;
+  if (!name || !email || pass.length < 8) {
+    showStatus('reg-status', '⚠️ Completează toate câmpurile (parolă min. 8 caractere).', false); return;
+  }
+  const users = getUsers();
+  if (users.find(u => u.email === email)) {
+    showStatus('reg-status', '⚠️ Emailul este deja înregistrat.', false); return;
+  }
+  const newUser = { id: Date.now(), name, email, password: pass, score: 0 };
+  users.push(newUser); saveUsers(users);
+  setSession(newUser);
+  renderAuthState();
+  showStatus('reg-status', '✅ Cont creat! Bine ai venit, ' + name + '!', true);
+}
+
+function doLogout() {
+  clearSession();
+  renderAuthState();
+}
+
+function renderAuthState() {
+  const sess = getSession();
+  document.getElementById('auth-forms').style.display = sess ? 'none' : 'block';
+  document.getElementById('logged-in-state').style.display = sess ? 'block' : 'none';
+  if (sess) document.getElementById('logged-name').textContent = sess.name;
+  renderLeaderboard();
+}
+
+// ════════════════════════════════════════
+//  LEADERBOARD
+// ════════════════════════════════════════
+function renderLeaderboard() {
+  const users = getUsers().sort((a,b) => (b.score||0) - (a.score||0)).slice(0, 5);
+  const lb = document.getElementById('leaderboard');
+  lb.innerHTML = users.map((u, i) => `
+    <div class="lb-row">
+      <span class="lb-rank ${i===0?'gold':''}">${i===1?'🥈':i===2?'🥉':i===0?'🥇':(i+1)+'.'}</span>
+      <span class="lb-name">${u.name}</span>
+      <span class="lb-score">${formatNum(u.score||0)} SP</span>
+    </div>
+  `).join('');
+}
+
+// ════════════════════════════════════════
+//  UPGRADES DEFINITION
+// ════════════════════════════════════════
+const UPGRADES = [
+  {
+    id: 'rebellion',
+    name: 'Rebellion',
+    icon: '⚔️',
+    desc: 'Spada moștenită. +2 SP per click.',
+    maxLevel: 5,
+    costs: [50, 200, 600, 2000, 8000],
+    bonusPerClick: 2,
+    bonusAuto: 0,
+  },
+  {
+    id: 'ebony_ivory',
+    name: 'Ebony & Ivory',
+    icon: '🔫',
+    desc: 'Pistoale duale demoniace. +5 SP per click.',
+    maxLevel: 5,
+    costs: [300, 1000, 4000, 15000, 60000],
+    bonusPerClick: 5,
+    bonusAuto: 0,
+  },
+  {
+    id: 'devil_trigger',
+    name: 'Devil Trigger',
+    icon: '😈',
+    desc: 'Putere demonică. +3 SP/sec automat.',
+    maxLevel: 5,
+    costs: [500, 2000, 8000, 30000, 100000],
+    bonusPerClick: 0,
+    bonusAuto: 3,
+  },
+  {
+    id: 'yamato',
+    name: 'Yamato',
+    icon: '🗡️',
+    desc: 'Katana lui Vergil. ×2 SP per click (multiplicator).',
+    maxLevel: 3,
+    costs: [5000, 50000, 500000],
+    bonusPerClick: 0,
+    bonusAuto: 0,
+    multiplier: true,
+    multiplierVal: [2, 3, 5],
+  },
+  {
+    id: 'sin_dmc',
+    name: 'Sin Devil Trigger',
+    icon: '🔥',
+    desc: 'Forma finală. +20 SP/sec automat.',
+    maxLevel: 3,
+    costs: [20000, 200000, 2000000],
+    bonusPerClick: 0,
+    bonusAuto: 20,
+  },
+  {
+    id: 'stylish',
+    name: 'Stylish Combo',
+    icon: '✨',
+    desc: 'Mișcări stilate. +10 SP per click.',
+    maxLevel: 5,
+    costs: [1500, 6000, 25000, 100000, 400000],
+    bonusPerClick: 10,
+    bonusAuto: 0,
+  },
+];
+
+let upgradeState = {}; // {id: level}
+UPGRADES.forEach(u => upgradeState[u.id] = 0);
+
+function getClickValue() {
+  let base = 1;
+  let multiplier = 1;
+  UPGRADES.forEach(u => {
+    const lvl = upgradeState[u.id];
+    if (lvl > 0) {
+      if (u.multiplier) {
+        multiplier *= u.multiplierVal[lvl - 1];
+      } else {
+        base += u.bonusPerClick * lvl;
+      }
+    }
+  });
+  return Math.floor(base * multiplier);
+}
+
+function getAutoRate() {
+  let auto = 0;
+  UPGRADES.forEach(u => {
+    const lvl = upgradeState[u.id];
+    if (lvl > 0) auto += u.bonusAuto * lvl;
+  });
+  return auto;
+}
+
+function renderUpgrades() {
+  const container = document.getElementById('upgrades-container');
+  container.innerHTML = '';
+  UPGRADES.forEach(u => {
+    const lvl = upgradeState[u.id];
+    const maxed = lvl >= u.maxLevel;
+    const cost = maxed ? 0 : u.costs[lvl];
+    const canAfford = !maxed && score >= cost;
+    const locked = !maxed && lvl === 0 && score < cost * 0.3;
+
+    // Dots
+    const dots = Array.from({length: u.maxLevel}, (_, i) =>
+      `<div class="level-dot ${i < lvl ? (maxed ? 'filled gold' : 'filled') : ''}"></div>`
+    ).join('');
+
+    const card = document.createElement('div');
+    card.className = `upgrade-card ${maxed ? 'maxed' : ''} ${canAfford && !maxed ? 'can-afford' : ''} ${locked ? 'locked' : ''}`;
+    card.innerHTML = `
+      <div class="upgrade-icon">${u.icon}</div>
+      <div class="upgrade-info">
+        <div class="upgrade-name">${u.name}</div>
+        <div class="upgrade-desc">${u.desc}</div>
+        <div class="upgrade-level-row">
+          <div class="upgrade-level-dots">${dots}</div>
+        </div>
+      </div>
+      <div class="upgrade-cost ${canAfford ? 'affordable' : ''} ${maxed ? 'maxed-text' : ''}">
+        ${maxed ? 'MAX' : formatNum(cost) + ' SP'}
+      </div>
+    `;
+    if (!maxed && !locked) {
+      card.addEventListener('click', () => buyUpgrade(u.id));
+    }
+    container.appendChild(card);
+  });
+}
+
+function buyUpgrade(id) {
+  const u = UPGRADES.find(x => x.id === id);
+  const lvl = upgradeState[id];
+  if (lvl >= u.maxLevel) return;
+  const cost = u.costs[lvl];
+  if (score < cost) { flashBtn(); return; }
+  score -= cost;
+  upgradeState[id]++;
+  updateDisplay();
+  renderUpgrades();
+  saveProgress();
+}
+
+// ════════════════════════════════════════
+//  GAME STATE
+// ════════════════════════════════════════
+let score = 0;
+let totalEarned = 0;
+
+function formatNum(n) {
+  if (n >= 1e6) return (n/1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return (n/1e3).toFixed(1) + 'K';
+  return Math.floor(n).toLocaleString('ro-RO');
+}
+
+const RANKS = [
+  { min: 0,       grade: 'D', label: 'Deficient',   cls: 'rank-d' },
+  { min: 500,     grade: 'C', label: 'Crud',         cls: 'rank-c' },
+  { min: 2000,    grade: 'B', label: 'Bravo',        cls: 'rank-b' },
+  { min: 10000,   grade: 'A', label: 'Abilitat',     cls: 'rank-a' },
+  { min: 50000,   grade: 'S', label: 'Stylish!!',    cls: 'rank-s' },
+  { min: 250000,  grade: 'SS', label: 'Smokin\'!!',  cls: 'rank-ss' },
+  { min: 1000000, grade: 'SSS', label: 'LEGENDARY!', cls: 'rank-sss' },
+];
+
+function getRank(n) {
+  let r = RANKS[0];
+  for (const rank of RANKS) { if (n >= rank.min) r = rank; }
+  return r;
+}
+
+function updateDisplay() {
+  document.getElementById('score-display').innerHTML = formatNum(score) + ' <span>SP</span>';
+  document.getElementById('per-click-display').textContent = '+' + formatNum(getClickValue()) + ' SP per click';
+  document.getElementById('total-display').textContent = formatNum(totalEarned) + ' SP';
+
+  const auto = getAutoRate();
+  const pr = document.getElementById('passive-display');
+  pr.style.display = auto > 0 ? 'flex' : 'none';
+  document.getElementById('auto-rate').textContent = formatNum(auto) + '/sec';
+
+  // Style rank
+  const rank = getRank(totalEarned);
+  const badge = document.getElementById('style-badge');
+  badge.textContent = rank.grade;
+  badge.className = 'style-rank-badge ' + rank.cls;
+  document.getElementById('style-label').textContent = rank.label;
+
+  // Milestones
+  document.querySelectorAll('.milestone-item').forEach(el => {
+    const t = parseInt(el.dataset.threshold);
+    el.classList.toggle('achieved', totalEarned >= t);
+  });
+}
+
+// Click handler
+const clickBtn = document.getElementById('click-btn');
+clickBtn.addEventListener('click', function(e) {
+  const val = getClickValue();
+  score += val;
+  totalEarned += val;
+  updateDisplay();
+  renderUpgrades();
+  saveProgress();
+  spawnFloaty(e, val);
+  // Animate button
+  clickBtn.classList.add('clicked');
+  setTimeout(() => clickBtn.classList.remove('clicked'), 150);
+});
+
+function spawnFloaty(e, val) {
+  const wrap = document.querySelector('.clicker-btn-wrap');
+  const rect = wrap.getBoundingClientRect();
+  const span = document.createElement('div');
+  span.className = 'float-popup';
+  span.textContent = '+' + formatNum(val);
+  const ox = (Math.random() - 0.5) * 80;
+  span.style.left = (rect.width / 2 + ox - 20) + 'px';
+  span.style.top = '-10px';
+  wrap.style.position = 'relative';
+  wrap.appendChild(span);
+  setTimeout(() => span.remove(), 950);
+}
+
+function flashBtn() {
+  clickBtn.style.borderColor = '#ff4d60';
+  setTimeout(() => clickBtn.style.borderColor = '', 400);
+}
+
+// Auto-clicker tick
+setInterval(() => {
+  const auto = getAutoRate();
+  if (auto > 0) {
+    score += auto;
+    totalEarned += auto;
+    updateDisplay();
+    // Don't re-render upgrades every tick (too expensive), just every 5s
+  }
+}, 1000);
+
+setInterval(() => { renderUpgrades(); saveProgress(); }, 5000);
+
+// ════════════════════════════════════════
+//  PERSIST PROGRESS
+// ════════════════════════════════════════
+const SAVE_KEY = 'dmc_clicker_save';
+
+function saveProgress() {
+  const data = { score, totalEarned, upgradeState };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+
+  // If logged in, update user's score in DB
+  const sess = getSession();
+  if (sess) {
+    const users = getUsers();
+    const u = users.find(x => x.id === sess.id);
+    if (u) { u.score = Math.max(u.score || 0, Math.floor(totalEarned)); saveUsers(users); }
+  }
+}
+
+function loadProgress() {
+  try {
+    const data = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (!data) return;
+    score = data.score || 0;
+    totalEarned = data.totalEarned || 0;
+    upgradeState = { ...upgradeState, ...data.upgradeState };
+  } catch {}
+}
+
+// ════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════
+loadProgress();
+renderAuthState();
+renderUpgrades();
+updateDisplay();
+</script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Știri &amp; Media — Devil May Cry</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+  .page-hero { padding: 10rem 2rem 5rem; position: relative; z-index: 1; text-align: center; }
+  .page-hero-title { font-family: var(--font-display); font-size: clamp(3rem, 7vw, 6rem); font-weight: 900; color: var(--white); line-height: 1; }
+  .page-hero-title span { color: var(--crimson); }
+  .page-hero-sub { font-size: 1rem; color: var(--gray); max-width: 520px; margin: 1.4rem auto 0; }
+
+  .page-hero-image {
+    position: relative; width: 100%; height: 300px; overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .page-hero-image img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center 25%;
+    opacity: 0.4; filter: saturate(0.5) contrast(1.15); display: block;
+  }
+  .page-hero-image::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, var(--black) 0%, transparent 35%, transparent 65%, var(--black) 100%);
+  }
+  .page-hero-image-label {
+    position: absolute; bottom: 1.5rem; right: 2rem; z-index: 1;
+    font-size: 0.62rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); border: 1px solid var(--border-gold); padding: 0.3rem 0.8rem;
+    background: rgba(9,9,11,0.6);
+  }
+
+  .news-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 3rem; align-items: start; }
+
+  /* Feature article */
+  .article-feature {
+    background: var(--dark-2); border: 1px solid var(--border);
+    padding: 2.5rem; margin-bottom: 1px;
+    position: relative; overflow: hidden;
+    transition: background 0.2s;
+  }
+  .article-feature:hover { background: var(--dark-3); }
+  .article-feature::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--crimson); }
+  .article-cat { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.35em; text-transform: uppercase; color: var(--crimson); margin-bottom: 0.8rem; }
+  .article-cat.gold { color: var(--gold); }
+  .article-cat.blue { color: #4A90D9; }
+  .article-title { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; color: var(--white); line-height: 1.25; margin-bottom: 1rem; }
+  .article-excerpt { font-size: 0.92rem; color: var(--gray); line-height: 1.7; margin-bottom: 1.5rem; }
+  .article-meta { display: flex; align-items: center; gap: 1.5rem; }
+  .article-date { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gray); }
+  .article-read { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--crimson); text-decoration: none; }
+  .article-read:hover { color: var(--crimson-glow); }
+
+  .article-feature-image {
+    margin: -2.5rem -2.5rem 2rem -2.5rem;
+    height: 220px; overflow: hidden; position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+  .article-feature-image img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center 30%;
+    opacity: 0.5; filter: saturate(0.6) contrast(1.1); display: block;
+    transition: opacity 0.3s;
+  }
+  .article-feature:hover .article-feature-image img { opacity: 0.65; }
+  .article-feature-image::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, var(--dark-2) 100%);
+  }
+
+  /* Small article cards */
+  .article-list { display: flex; flex-direction: column; gap: 1px; background: var(--border); border: 1px solid var(--border); margin-bottom: 3rem; }
+  .article-small {
+    background: var(--dark); padding: 1.6rem 1.8rem;
+    display: flex; gap: 1.2rem; align-items: flex-start;
+    transition: background 0.2s;
+  }
+  .article-small:hover { background: var(--dark-2); }
+  .article-small-num { font-family: var(--font-display); font-size: 1.5rem; font-weight: 900; color: rgba(192,0,26,0.18); line-height: 1; flex-shrink: 0; width: 2rem; }
+  .article-small-title { font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; color: var(--white); margin-bottom: 0.3rem; line-height: 1.35; }
+  .article-small-meta { font-size: 0.7rem; color: var(--gray); letter-spacing: 0.08em; }
+
+  /* Sidebar */
+  .sidebar-block { background: var(--dark-2); border: 1px solid var(--border); padding: 1.8rem; margin-bottom: 1.5rem; }
+  .sidebar-title { font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; color: var(--white); margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+  .sidebar-item { display: flex; gap: 0.8rem; align-items: flex-start; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+  .sidebar-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .sidebar-dot { width: 6px; height: 6px; background: var(--crimson); border-radius: 50%; margin-top: 7px; flex-shrink: 0; }
+  .sidebar-dot.gold { background: var(--gold); }
+  .sidebar-item-text { font-size: 0.85rem; color: var(--light); line-height: 1.45; }
+  .sidebar-item-sub { font-size: 0.7rem; color: var(--gray); margin-top: 0.25rem; letter-spacing: 0.08em; }
+
+  .adaptation-card {
+    background: var(--dark-2); border: 1px solid var(--border);
+    padding: 2rem; margin-bottom: 1px;
+    position: relative; overflow: hidden;
+  }
+  .adaptation-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--gold); }
+  .adapt-type { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem; }
+  .adapt-title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; color: var(--white); margin-bottom: 0.6rem; }
+  .adapt-desc { font-size: 0.9rem; color: var(--gray); line-height: 1.65; }
+  .adapt-status { display: inline-block; margin-top: 1rem; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; padding: 0.3rem 0.8rem; border-radius: 2px; }
+  .adapt-status.released { background: rgba(0,160,70,0.12); border: 1px solid rgba(0,160,70,0.3); color: #00c050; }
+  .adapt-status.rumoured { background: rgba(201,168,76,0.12); border: 1px solid var(--border-gold); color: var(--gold); }
+  .adapt-status.announced { background: rgba(192,0,26,0.12); border: 1px solid rgba(192,0,26,0.3); color: var(--crimson); }
+
+  .sidebar-image {
+    width: 100%; height: 140px; overflow: hidden; margin-bottom: 1.5rem;
+    border: 1px solid var(--border); border-radius: 2px; position: relative;
+  }
+  .sidebar-image img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center;
+    opacity: 0.5; filter: saturate(0.6); display: block;
+  }
+  .sidebar-image::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent 30%, var(--dark-2) 100%);
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index_ro.html"><img src="Logo.webp" alt="Devil May Cry" class="nav-logo-img"/></a>
+  <ul class="nav-links">
+    <li><a href="index_ro.html">Acasă</a></li>
+    <li><a href="characters_ro.html">Personaje</a></li>
+    <li><a href="dlcs_ro.html">DLC-uri</a></li>
+    <li><a href="news_ro.html" class="active">Știri &amp; Media</a></li>
+    <li><a href="clicker_ro.html" class="nav-btn">Devil Clicker</a></li>
+    <li><a href="login_ro.html" class="nav-btn">Autentificare</a></li>
+    <li><a href="signup_ro.html" class="nav-btn filled">Înregistrare</a></li>
+  </ul>
+</nav>
+
+<div class="page-hero">
+  <p class="section-tag anim-1">Ultimele Actualizări</p>
+  <h1 class="page-hero-title anim-2">Știri &amp; <span>Adaptări</span></h1>
+  <p class="page-hero-sub anim-3">Anunțuri, articole de lore aprofundate și tot ce înconjoară universul extins DMC.</p>
+</div>
+
+<div class="page-hero-image">
+  <img src="https://images.alphacoders.com/133/1330277.jpg" alt="Devil May Cry 5" onerror="this.style.display='none'"/>
+  <span class="page-hero-image-label">Seria Animată Netflix · 2024</span>
+</div>
+
+<div style="position:relative; z-index:1;">
+  <div class="section" style="padding-top:3rem;">
+    <div class="news-layout">
+
+      <!-- COLOANA PRINCIPALĂ -->
+      <div>
+        <!-- Featured -->
+        <div class="article-feature anim-3" data-reveal>
+          <div class="article-feature-image">
+            <img src="https://images.alphacoders.com/133/1330277.jpg" alt="DMC Anime Netflix" onerror="this.parentElement.style.display='none'"/>
+          </div>
+          <p class="article-cat">Anime · Netflix</p>
+          <h2 class="article-title">Seria Animată Devil May Cry: Tot ce Știm Despre Adaptarea Netflix din 2024</h2>
+          <p class="article-excerpt">Adi Shankar — producătorul din spatele aclamatelor serii animate Castlevania și Captain Laserhawk — revine în lumea jocurilor video cu o serie animată completă Devil May Cry. Distribuție de voce, bătăi de poveste confirmate, analize ale stilului de animație și din ce lore se inspiră.</p>
+          <div class="article-meta">
+            <span class="article-date">Aprilie 2024</span>
+            <a href="https://en.wikipedia.org/wiki/Devil_May_Cry_(TV_series)" class="article-read" target="_blank" rel="noopener noreferrer">Citește Mai Mult →</a>
+          </div>
+        </div>
+
+        <!-- Article list - News -->
+        <div style="margin:3rem 0 1rem;" data-reveal>
+          <p class="section-tag">Știri despre Jocuri</p>
+          <h3 class="section-title" style="font-size:1.5rem;">Actualizări <span>Recente</span></h3>
+          <div class="divider"></div>
+        </div>
+        <div class="article-list" data-reveal>
+          <div class="article-small">
+            <span class="article-small-num">01</span>
+            <div>
+              <h4 class="article-small-title">Devil May Cry 5 Special Edition Rămâne Cel Mai Șlefuit Port Next-Gen al Capcom</h4>
+              <p class="article-small-meta">Ray-tracing · Mod 120fps · PS5 / Xbox Series X|S · Martie 2024</p>
+            </div>
+          </div>
+          <div class="article-small">
+            <span class="article-small-num">02</span>
+            <div>
+              <h4 class="article-small-title">Capcom Sugerează Viitorul Francizei într-un Interviu cu Dezvoltatorii</h4>
+              <p class="article-small-meta">Hideaki Itsuno · Zvonuri despre sequel · Februarie 2024</p>
+            </div>
+          </div>
+          <div class="article-small">
+            <span class="article-small-num">03</span>
+            <div>
+              <h4 class="article-small-title">DMC5 Depășește 7 Milioane de Unități Vândute — Totalul Francizei Trece de 26 de Milioane</h4>
+              <p class="article-small-meta">Piatră de hotar a vânzărilor · Raport financiar Capcom · Ianuarie 2024</p>
+            </div>
+          </div>
+          <div class="article-small">
+            <span class="article-small-num">04</span>
+            <div>
+              <h4 class="article-small-title">Ghidul Complet al Lore-ului lui Sparda: Tot ce Știm despre Legendarul Cavaler al Întunericului</h4>
+              <p class="article-small-meta">Analiză profundă de lore · DMC 1–5 · Decembrie 2023</p>
+            </div>
+          </div>
+          <div class="article-small">
+            <span class="article-small-num">05</span>
+            <div>
+              <h4 class="article-small-title">Arcul Personajului Vergil în Cinci Jocuri: Un Retrospectiv Complet</h4>
+              <p class="article-small-meta">Analiză de personaj · Toate jocurile principale · Noiembrie 2023</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Adaptations -->
+        <div style="margin:3rem 0 1rem;" data-reveal>
+          <p class="section-tag">Adaptări pe Ecran</p>
+          <h3 class="section-title" style="font-size:1.5rem;">Film &amp; <span>TV</span></h3>
+          <div class="divider"></div>
+        </div>
+
+        <div data-reveal>
+          <div class="adaptation-card" style="margin-bottom:1px;">
+            <p class="adapt-type">Serie Animată · Netflix</p>
+            <h4 class="adapt-title">Devil May Cry — Anime Original Netflix</h4>
+            <p class="adapt-desc">Produsă de Adi Shankar (Castlevania). Seria urmărește primii ani ai lui Dante ca vânător de demoni, inspirându-se puternic din lore-ul DMC1 și DMC3. Animația este realizată de Studio Mir, cunoscut pentru The Legend of Korra. Emisiunea vizează un public matur și o estetică de acțiune distinctă, fidelă materialului sursă.</p>
+            <span class="adapt-status released">Lansat în 2024</span>
+          </div>
+          <div class="adaptation-card" style="margin-bottom:1px;">
+            <p class="adapt-type">Film · Live-Action</p>
+            <h4 class="adapt-title">Devil May Cry — Film Live-Action (Zvonit)</h4>
+            <p class="adapt-desc">Mai multe publicații de specialitate au raportat conversații în stadiu incipient de dezvoltare pentru un film live-action DMC. Niciun studio, regizor sau distribuție nu a fost confirmat oficial. Succesul seriei anime de pe Netflix a crescut semnificativ interesul producătorilor.</p>
+            <span class="adapt-status rumoured">Zvonit</span>
+          </div>
+          <div class="adaptation-card">
+            <p class="adapt-type">Benzi Desenate · Dark Horse</p>
+            <h4 class="adapt-title">Devil May Cry 3: Dante's Awakening — Manga</h4>
+            <p class="adapt-desc">O adaptare manga a DMC3 creată de Suguro Chayamachi, publicată serial în Japonia și colectată în trei volume. Explorează scene extinse și momente ale personajelor care nu apar în secvențele animate ale jocului. Licențiată oficial de Capcom.</p>
+            <span class="adapt-status released">Lansat — Ediție Colectată Disponibilă</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div data-reveal>
+        <div class="sidebar-image">
+          <img src="https://wallpapercave.com/wp/wp2622038.jpg" alt="Dante" onerror="this.parentElement.style.display='none'"/>
+        </div>
+
+        <div class="sidebar-block">
+          <h4 class="sidebar-title">Știri de Ultimă Oră</h4>
+          <div class="sidebar-item">
+            <span class="sidebar-dot"></span>
+            <div>
+              <p class="sidebar-item-text">Anime-ul DMC de pe Netflix confirmat pentru Sezonul 2 după numere puternice de audiență</p>
+              <p class="sidebar-item-sub">Aprilie 2024</p>
+            </div>
+          </div>
+          <div class="sidebar-item">
+            <span class="sidebar-dot gold"></span>
+            <div>
+              <p class="sidebar-item-text">Adi Shankar sugerează un arc de poveste centrat pe Vergil în episoadele viitoare</p>
+              <p class="sidebar-item-sub">Martie 2024</p>
+            </div>
+          </div>
+          <div class="sidebar-item">
+            <span class="sidebar-dot"></span>
+            <div>
+              <p class="sidebar-item-text">DMC5 primește patch de stabilitate pe toate platformele — îmbunătățiri de performanță confirmate</p>
+              <p class="sidebar-item-sub">Februarie 2024</p>
+            </div>
+          </div>
+          <div class="sidebar-item">
+            <span class="sidebar-dot gold"></span>
+            <div>
+              <p class="sidebar-item-text">Capcom înregistrează o nouă marcă potențial legată de expansiunea francizei DMC</p>
+              <p class="sidebar-item-sub">Ianuarie 2024</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-block">
+          <h4 class="sidebar-title">Pietre de Hotar ale Francizei</h4>
+          <div style="display:flex; flex-direction:column; gap:1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:0.8rem; border-bottom:1px solid var(--border);">
+              <span style="font-size:0.82rem; color:var(--gray);">Total vânzări franciză</span>
+              <span style="font-family:var(--font-display); font-weight:900; color:var(--white); font-size:1.1rem;">26M+</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:0.8rem; border-bottom:1px solid var(--border);">
+              <span style="font-size:0.82rem; color:var(--gray);">Unități vândute DMC5</span>
+              <span style="font-family:var(--font-display); font-weight:900; color:var(--crimson); font-size:1.1rem;">7M+</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:0.8rem; border-bottom:1px solid var(--border);">
+              <span style="font-size:0.82rem; color:var(--gray);">Ani activi</span>
+              <span style="font-family:var(--font-display); font-weight:900; color:var(--gold); font-size:1.1rem;">23+</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.82rem; color:var(--gray);">Intrări principale</span>
+              <span style="font-family:var(--font-display); font-weight:900; color:var(--white); font-size:1.1rem;">6</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-block">
+          <h4 class="sidebar-title">Etichete</h4>
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+            <span style="font-size:0.65rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; padding:0.3rem 0.7rem; border:1px solid var(--border); color:var(--gray); border-radius:2px;">DMC5</span>
+            <span style="font-size:0.65rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; padding:0.3rem 0.7rem; border:1px solid var(--border); color:var(--gray); border-radius:2px;">Vergil</span>
+            <span style="font-size:0.65rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; padding:0.3rem 0.7rem; border:1px solid rgba(192,0,26,0.4); color:var(--crimson); border-radius:2px;">Netflix</span>
+            <span style="font-size:0.65rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; padding:0.3rem 0.7rem; border:1px solid var(--border); color:var(--gray); border-radius:2px;">Anime</span>
+            <span style="font-size:0.65rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; padding:0.3rem 0.7rem; border:1px solid var(--border-gold); color:var(--gold); border-radius:2px;">Lore</span>
+            <span style="font-size:0.65rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; padding:0.3rem 0.7rem; border:1px solid var(--border); color:var(--gray); border-radius:2px;">Capcom</span>
+            <span style="font-size:0.65rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; padding:0.3rem 0.7rem; border:1px solid var(--border); color:var(--gray); border-radius:2px;">DLC</span>
+            <span style="font-size:0.65rem; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; padding:0.3rem 0.7rem; border:1px solid var(--border); color:var(--gray); border-radius:2px;">Sparda</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">Devil <span>May</span> Cry</div>
+  <nav class="footer-links">
+    <a href="index_ro.html">Acasă</a>
+    <a href="characters_ro.html">Personaje</a>
+    <a href="dlcs_ro.html">DLC-uri</a>
+    <a href="news_ro.html">Știri &amp; Media</a>
+    <a href="login_ro.html">Autentificare</a>
+    <a href="signup_ro.html">Înregistrare</a>
+  </nav>
+  <p class="footer-copy">Site creat de fani. Devil May Cry este o marcă înregistrată a Capcom Co., Ltd. Nu este afiliat cu Capcom.</p>
+</footer>
+
+<script>
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('[data-reveal]').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
